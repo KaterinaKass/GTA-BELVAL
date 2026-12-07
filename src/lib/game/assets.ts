@@ -3,25 +3,25 @@ import a0 from "@/assets/belval-base.webp.asset.json";
 import a1 from "@/assets/belval-digital-logo.png.asset.json";
 import a2 from "@/assets/belval-dusk.webp.asset.json";
 import a3 from "@/assets/belval-gold.webp.asset.json";
-import a4 from "@/assets/lea-complete.webp.asset.json";
+import a4 from "@/assets/lea-final-v2.webp.asset.json";
 import a5 from "@/assets/lea-m1-website.webp.asset.json";
 import a6 from "@/assets/lea-m2-google.webp.asset.json";
 import a7 from "@/assets/lea-m3-results.webp.asset.json";
-import a8 from "@/assets/lea-m4-city.webp.asset.json";
-import a9 from "@/assets/lea-portrait.webp.asset.json";
-import a10 from "@/assets/lea-problem.webp.asset.json";
+import a8 from "@/assets/lea-launch-positive.webp.asset.json";
+import a9 from "@/assets/lea-portrait-v2.webp.asset.json";
+import a10 from "@/assets/lea-problem-v2.webp.asset.json";
 import a11 from "@/assets/lea-svc1.webp.asset.json";
 import a12 from "@/assets/lea-svc2.webp.asset.json";
 import a13 from "@/assets/lea-svc3.webp.asset.json";
 import a14 from "@/assets/lea-svc4.webp.asset.json";
 import a15 from "@/assets/lea-svc5.webp.asset.json";
 import a16 from "@/assets/lea-svc6.webp.asset.json";
-import a17 from "@/assets/marco-complete.webp.asset.json";
+import a17 from "@/assets/marco-final.webp.asset.json";
 import a18 from "@/assets/marco-m1-website.webp.asset.json";
 import a19 from "@/assets/marco-m2-google.webp.asset.json";
 import a20 from "@/assets/marco-m3-results.webp.asset.json";
 import a21 from "@/assets/marco-m4-city.webp.asset.json";
-import a22 from "@/assets/marco-portrait.webp.asset.json";
+import a22 from "@/assets/marco-portrait-v4.webp.asset.json";
 import a23 from "@/assets/marco-problem.webp.asset.json";
 import a24 from "@/assets/marco-svc1.webp.asset.json";
 import a25 from "@/assets/marco-svc2.webp.asset.json";
@@ -29,13 +29,13 @@ import a26 from "@/assets/marco-svc3.webp.asset.json";
 import a27 from "@/assets/marco-svc4.webp.asset.json";
 import a28 from "@/assets/marco-svc5.webp.asset.json";
 import a29 from "@/assets/marco-svc6.webp.asset.json";
-import a30 from "@/assets/nadia-complete.webp.asset.json";
+import a30 from "@/assets/nadia-final-natural.webp.asset.json";
 import a31 from "@/assets/nadia-m1-website.webp.asset.json";
 import a32 from "@/assets/nadia-m2-google.webp.asset.json";
-import a33 from "@/assets/nadia-m3-results.webp.asset.json";
-import a34 from "@/assets/nadia-m4-city.webp.asset.json";
-import a35 from "@/assets/nadia-portrait.webp.asset.json";
-import a36 from "@/assets/nadia-problem.webp.asset.json";
+import a33 from "@/assets/nadia-results-natural.webp.asset.json";
+import a34 from "@/assets/nadia-launch-dry.webp.asset.json";
+import a35 from "@/assets/nadia-portrait-v4.webp.asset.json";
+import a36 from "@/assets/nadia-problem-v4.webp.asset.json";
 import a37 from "@/assets/nadia-svc1.webp.asset.json";
 import a38 from "@/assets/nadia-svc2.webp.asset.json";
 import a39 from "@/assets/nadia-svc3.webp.asset.json";
@@ -43,9 +43,10 @@ import a40 from "@/assets/nadia-svc4.webp.asset.json";
 import a41 from "@/assets/nadia-svc5.webp.asset.json";
 import a42 from "@/assets/nadia-svc6.webp.asset.json";
 import a43 from "@/assets/office-interior.webp.asset.json";
-import a44 from "@/assets/office-manager.webp.asset.json";
+import a44 from "@/assets/office-manager-v3.webp.asset.json";
+import mt from "@/assets/office-manager-nod.mp4.asset.json";
 import a45 from "@/assets/office-team.webp.asset.json";
-import a46 from "@/assets/sophie-complete.webp.asset.json";
+import a46 from "@/assets/sophie-final-v2.webp.asset.json";
 import a47 from "@/assets/sophie-m1-website.webp.asset.json";
 import a48 from "@/assets/sophie-m2-google.webp.asset.json";
 import a49 from "@/assets/sophie-m3-results.webp.asset.json";
@@ -61,10 +62,28 @@ import a58 from "@/assets/sophie-svc6.webp.asset.json";
 import a59 from "@/assets/team-anastasia.webp.asset.json";
 import a60 from "@/assets/team-denis.webp.asset.json";
 import a61 from "@/assets/team-ekaterina.webp.asset.json";
+import g1 from "@/assets/google-search.webp.asset.json";
+import vjeanpaul from "@/assets/team-jean-paul-motion.mp4.asset.json";
+import vdenis from "@/assets/team-denis-motion.mp4.asset.json";
+import vanastasia from "@/assets/team-anastasia-motion.mp4.asset.json";
+import v61 from "@/assets/team-ekaterina-motion-v2.mp4.asset.json";
 import a62 from "@/assets/team-jean-paul.webp.asset.json";
 import a63 from "@/assets/technoport.webp.asset.json";
 import a64 from "@/assets/title-belval.webp.asset.json";
+import a65 from "@/assets/sophie-walk-poster.webp.asset.json";
+import a66 from "@/assets/marco-walk-poster.webp.asset.json";
+import a67 from "@/assets/lea-walk-poster.webp.asset.json";
+import a68 from "@/assets/nadia-walk-poster.webp.asset.json";
+import w0 from "@/assets/sophie-approach-walk.mp4.asset.json";
+import w1 from "@/assets/marco-approach-walk.mp4.asset.json";
+import w2 from "@/assets/lea-approach-walk.mp4.asset.json";
+import w3 from "@/assets/nadia-approach-walk.mp4.asset.json";
 
+import lamp from "@/assets/belval-lamp.webp.asset.json";
+import arr0 from "@/assets/sophie-arrival.webp.asset.json";
+import arr1 from "@/assets/marco-arrival.webp.asset.json";
+import arr2 from "@/assets/lea-arrival-v2.webp.asset.json";
+import arr3 from "@/assets/nadia-arrival-v2.webp.asset.json";
 const urls = {
   "belval-base": a0.url,
   "belval-digital-logo": a1.url,
@@ -111,6 +130,7 @@ const urls = {
   "nadia-svc6": a42.url,
   "office-interior": a43.url,
   "office-manager": a44.url,
+  "office-manager-talk": mt.url,
   "office-team": a45.url,
   "sophie-complete": a46.url,
   "sophie-m1-website": a47.url,
@@ -128,9 +148,27 @@ const urls = {
   "team-anastasia": a59.url,
   "team-denis": a60.url,
   "team-ekaterina": a61.url,
+  "team-ekaterina-motion": v61.url,
+  "team-jean-paul-motion": vjeanpaul.url,
+  "team-denis-motion": vdenis.url,
+  "team-anastasia-motion": vanastasia.url,
+  "google-search": g1.url,
   "team-jean-paul": a62.url,
   "technoport": a63.url,
   "title-belval": a64.url,
+  "sophie-approach": a65.url,
+  "marco-approach": a66.url,
+  "lea-approach": a67.url,
+  "nadia-approach": a68.url,
+  "sophie-approach-walk": w0.url,
+  "marco-approach-walk": w1.url,
+  "lea-approach-walk": w2.url,
+  "nadia-approach-walk": w3.url,
+  "sophie-arrival": arr0.url,
+  "marco-arrival": arr1.url,
+  "lea-arrival": arr2.url,
+  "nadia-arrival": arr3.url,
+  "belval-lamp": lamp.url,
 } as const;
 
 export type AssetKey = keyof typeof urls;

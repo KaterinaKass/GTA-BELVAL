@@ -25,7 +25,7 @@ function startAmbient() {
   if (!c || !master || ambient) return;
   const gain = c.createGain();
   gain.gain.value = 0;
-  gain.gain.linearRampToValueAtTime(0.07, c.currentTime + 3);
+  gain.gain.linearRampToValueAtTime(0.056, c.currentTime + 3);
   const filter = c.createBiquadFilter();
   filter.type = "lowpass";
   filter.frequency.value = 420;

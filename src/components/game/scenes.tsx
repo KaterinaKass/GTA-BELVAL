@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ArrowRight, Check, DoorOpen, Search } from "lucide-react";
 import { asset } from "@/lib/game/assets";
 import {
@@ -8,6 +8,8 @@ import {
   howItWorks,
   manager,
   scenarios,
+  selectPortraitOffsetY,
+  selectPortraitZoom,
   statLevel,
   type CharacterId,
   type CrewId,
@@ -15,7 +17,7 @@ import {
 } from "@/lib/game/scenarios";
 import { playCue } from "@/lib/game/sound";
 import { cn } from "@/lib/utils";
-import { ActionButton, Avatar, Backdrop, DialogueBox, Kicker, Panel, Scene, Title } from "./ui";
+import { ActionButton, Backdrop, CountUp, DialogueBox, Kicker, Panel, Scene, Title } from "./ui";
 
 type SceneProps = { scenario: Scenario; onNext: () => void };
 
@@ -35,12 +37,12 @@ export function TitleScene({ onStart }: { onStart: () => void }) {
     <>
       <Backdrop src={asset("title-belval")} priority />
       <Scene>
-        <Kicker>Technoport · Belval · Luxembourg</Kicker>
+        <Kicker className="self-start rounded-sm bg-scrim/85 px-3 py-1.5 text-base text-foreground">Belval · Luxembourg</Kicker>
         <Title className="mt-3 text-7xl sm:text-9xl">
           Belval <span className="text-brand-gradient">Digital</span>
         </Title>
-        <p className="mt-4 max-w-xl text-lg text-foreground/90">
-          Your business online. A digital agency in Technoport, Belval, Luxembourg.
+        <p className="mt-4 max-w-xl text-legible text-xl text-foreground">
+          Your business online. A digital agency in Belval, Luxembourg.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <ActionButton onClick={onStart}>
@@ -62,19 +64,19 @@ export function ProblemScene({ onNext }: { onNext: () => void }) {
         <Title className="mt-2">
           The city has <span className="text-accent">a problem</span>
         </Title>
-        <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
           {cityProblems.map((p) => (
             <li key={p.tag}>
-              <Panel className="h-full">
+              <Panel className="h-full sm:p-5">
                 <p className="hud-label text-primary">{p.tag}</p>
                 <p className="mt-1 font-display text-5xl leading-none font-black">{p.value}</p>
-                <p className="mt-2 text-sm text-foreground/90">{p.text}</p>
-                <p className="hud-label mt-2 text-muted-foreground">{p.source}</p>
+                <p className="mt-1 text-base text-foreground/90">{p.text}</p>
+                <p className="hud-label mt-1 text-muted-foreground">{p.source}</p>
               </Panel>
             </li>
           ))}
         </ul>
-        <ActionButton className="mt-6 self-start" onClick={onNext}>
+        <ActionButton className="mt-4 self-start" onClick={onNext}>
           Choose who you play <ArrowRight className="size-5" />
         </ActionButton>
       </Scene>
@@ -94,10 +96,10 @@ export function SelectScene({
   return (
     <>
       <Backdrop src={asset("title-belval")} tone="full" />
-      <Scene align="center">
+      <Scene>
         <Kicker>You are the client</Kicker>
         <Title className="mt-2">Choose who you play</Title>
-        <p className="mt-2 max-w-2xl text-foreground/90">
+        <p className="mt-2 text-legible max-w-2xl text-foreground">
           Pick a business owner. You go through Belval Digital as them, in five steps:{" "}
           {howItWorks.map((h) => h.name).join(", ")}.
         </p>
@@ -111,17 +113,28 @@ export function SelectScene({
                 onClick={() => onSelect(s.id)}
                 aria-pressed={active}
                 className={cn(
-                  "group relative aspect-[2/3] cursor-pointer overflow-hidden rounded-lg border-2 text-left transition-all focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
+                  "group relative aspect-[2/3] cursor-pointer lg:aspect-[4/5] overflow-hidden rounded-lg border-2 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
                   active ? "border-primary shadow-glow" : "border-border",
-                  selected && !active && "opacity-55 saturate-50",
+                  selected && !active && "opacity-85",
                 )}
               >
-                <img
-                  src={s.images.portrait}
-                  alt={`${s.name}, ${s.type.toLowerCase()}`}
-                  width={1024}
-                  height={1536}
-                  className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                {/* A soft full-bleed copy fills the sides when Nadia's portrait is zoomed out. */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 scale-110 bg-cover bg-top blur-md"
+                  style={{ backgroundImage: `url(${s.images.portrait})` }}
+                />
+                <div
+                  role="img"
+                  aria-label={`${s.name}, ${s.type.toLowerCase()}`}
+                  className="select-portrait relative size-full bg-scrim transition-transform duration-700 group-hover:scale-105"
+                  style={
+                    {
+                      backgroundImage: `url(${s.images.portrait})`,
+                      "--select-zoom": selectPortraitZoom[s.id],
+                      "--select-y": selectPortraitOffsetY[s.id],
+                    } as CSSProperties
+                  }
                 />
                 <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-scrim to-transparent p-3 pt-12">
                   <span className="hud-label block text-primary">{s.type}</span>
@@ -145,6 +158,16 @@ export function SelectScene({
 }
 
 export function ProfileScene({ scenario: s, onNext }: SceneProps) {
+  useEffect(() => {
+    const preload = new Image();
+    preload.src = s.images.approach;
+    // Fetch the walk clip ahead of time so it plays from its first frame.
+    const clip = document.createElement("video");
+    clip.muted = true;
+    clip.preload = "auto";
+    clip.src = s.images.approachWalk;
+  }, [s.images.approach, s.images.approachWalk]);
+
   return (
     <>
       <Backdrop src={s.images.problem} tone="left" />
@@ -158,9 +181,9 @@ export function ProfileScene({ scenario: s, onNext }: SceneProps) {
               <div key={st.label} className="grid grid-cols-[7rem_minmax(0,1fr)_3rem] items-center gap-3">
                 <dt className="hud-label text-muted-foreground">{st.label}</dt>
                 <div className="h-2 overflow-hidden rounded-full bg-foreground/15">
-                  <div className="h-full bg-brand-gradient" style={{ width: `${statLevel[st.value] ?? 50}%` }} />
+                  <div className="h-full bg-primary" style={{ width: `${statLevel[st.value] ?? 50}%` }} />
                 </div>
-                <dd className="text-right text-sm font-bold">{st.value}</dd>
+                <dd className="text-right text-base font-bold">{st.value}</dd>
               </div>
             ))}
           </dl>
@@ -175,17 +198,46 @@ export function ProfileScene({ scenario: s, onNext }: SceneProps) {
             </div>
           </div>
           <p className="hud-label mt-4 text-accent">What is not working today</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-base">
             {s.problems.map((p) => (
               <li key={p.short}>{p.full}</li>
             ))}
           </ul>
-          <p className="mt-4 border-l-2 border-primary pl-3 text-lg italic">“{s.quote}”</p>
+          <p className="mt-4 border-l-2 border-primary pl-3 text-xl italic">“{s.quote}”</p>
         </Panel>
         <ActionButton className="mt-5 self-start" onClick={onNext}>
           Go to Belval Digital <ArrowRight className="size-5" />
         </ActionButton>
       </Scene>
+    </>
+  );
+}
+
+export const APPROACH_DURATION_MS = 2000;
+
+/** A short non-interactive third-person walk before the arrival slide. */
+export function ApproachScene({ scenario: s, onNext }: SceneProps) {
+  useEffect(() => {
+    const timer = window.setTimeout(onNext, APPROACH_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [onNext]);
+
+  return (
+    <>
+      {/* The still is the clip's first frame, so the walk starts without a jump. */}
+      <div className="fixed inset-0 -z-10 overflow-hidden bg-scrim" aria-hidden="true">
+        <video
+          src={s.images.approachWalk}
+          poster={s.images.approach}
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          className="size-full object-cover object-[32%_50%]"
+        />
+        <div className="absolute inset-x-0 top-0 h-36 bg-linear-to-b from-scrim/65 via-scrim/25 to-transparent" />
+      </div>
+      <p className="sr-only">{s.firstName} walks toward Belval Digital.</p>
     </>
   );
 }
@@ -202,14 +254,17 @@ export function StreetScene({ scenario: s, onNext }: SceneProps) {
         >
           <DoorOpen className="size-6" /> Enter Belval Digital
         </button>
-        <div className="flex items-end gap-3">
-          <img
-            src={s.images.portrait}
-            alt={s.name}
-            width={1024}
-            height={1536}
-            className="aspect-[2/3] w-24 shrink-0 rounded-lg border-2 border-primary object-cover shadow-panel sm:w-40"
-          />
+        {/* The photo takes its height from the dialogue box, so the two always line up. */}
+        <div className="flex items-stretch gap-3">
+          <div className="relative w-24 shrink-0 overflow-hidden rounded-lg border-2 border-primary shadow-panel sm:w-40">
+            <img
+              src={s.images.arrival}
+              alt={s.name}
+              width={640}
+              height={640}
+              className="absolute inset-0 size-full object-cover object-top"
+            />
+          </div>
           <DialogueBox speaker={s.firstName} role="Arrived · Technoport, Belval">
             “{s.quote}” Belval Digital is behind this door. First step: a call with the manager.
           </DialogueBox>
@@ -222,16 +277,14 @@ export function StreetScene({ scenario: s, onNext }: SceneProps) {
 export function CrewScene({ scenario: s, onNext }: SceneProps) {
   const [met, setMet] = useState<CrewId[]>([]);
   const [active, setActive] = useState<CrewId | null>(null);
-  const member = crew.find((c) => c.id === active);
-  const tasks = member ? crewTasks(s, member) : [];
   return (
     <>
       <Backdrop src={asset("office-interior")} />
       <Scene>
         <StageKicker n={3} note="Contract signed" />
         <Title className="mt-2">Your team gets to work</Title>
-        <p className="mt-2 text-foreground/90">
-          Four people, and {manager.name} as your one contact. Tap each person to see what they do for you.
+        <p className="text-legible mt-2 text-foreground">
+          Four people, and {manager.name} as your one contact. Tick each person to see what they do for you.
         </p>
         <div className="mt-5 grid grid-cols-4 gap-2 sm:gap-4">
           {crew.map((c) => (
@@ -240,38 +293,70 @@ export function CrewScene({ scenario: s, onNext }: SceneProps) {
               type="button"
               onClick={() => {
                 playCue("click");
-                setActive(c.id);
-                setMet((m) => (m.includes(c.id) ? m : [...m, c.id]));
+                // Tapping a ticked person unticks them; ticking again replays their clip once.
+                const ticked = met.includes(c.id);
+                setActive(ticked ? (active === c.id ? null : active) : c.id);
+                setMet((m) => (ticked ? m.filter((id) => id !== c.id) : [...m, c.id]));
               }}
-              aria-pressed={active === c.id}
+              aria-pressed={met.includes(c.id)}
               className={cn(
-                "relative cursor-pointer overflow-hidden rounded-lg border-2 text-left focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
+                "relative cursor-pointer overflow-hidden rounded-lg border-2 text-left transition-[border-color,box-shadow] duration-300 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
                 active === c.id ? "border-primary shadow-glow" : "border-border",
               )}
             >
-              <img src={c.photo} alt={`${c.name}, ${c.role.toLowerCase()}`} width={1032} height={1200} className="aspect-[4/5] w-full object-cover" />
-              <span className="block bg-scrim/90 p-2">
-                <span className="block truncate font-display text-lg leading-none font-black uppercase">{c.name}</span>
+              <img src={c.photo} alt={`${c.name}, ${c.role.toLowerCase()}`} width={1032} height={1200} className="aspect-[4/5] w-full object-cover object-top lg:aspect-[6/5]" />
+              {c.motion && met.includes(c.id) ? (
+                // Mounted only while ticked: plays once and rests on its last frame.
+                <video
+                  src={c.motion}
+                  poster={c.photo}
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 aspect-[4/5] w-full object-cover object-top lg:aspect-[6/5]"
+                />
+              ) : null}
+              <span className="relative block bg-scrim/90 p-2">
+                <span className="block truncate font-display text-xl leading-none font-black uppercase">{c.name}</span>
                 <span className="hud-label block truncate text-primary">{c.role}</span>
               </span>
-              {met.includes(c.id) ? (
-                <span className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-success text-primary-foreground">
-                  <Check className="size-4" />
-                </span>
-              ) : null}
+              <span
+                className={cn(
+                  "absolute top-3 right-3 flex size-7 items-center justify-center rounded-full bg-success text-primary-foreground transition-[opacity,scale] duration-300 ease-out",
+                  met.includes(c.id) ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                )}
+              >
+                <Check className="size-4" />
+              </span>
             </button>
           ))}
         </div>
-        {member ? (
-          <div className="mt-4" key={member.id}>
-            <DialogueBox speaker={member.name} role={member.role}>
-              {member.about}
-              {tasks.length > 0 ? (
-                <span className="mt-2 block text-base text-primary">For you: {tasks.join(" · ")}.</span>
-              ) : null}
-            </DialogueBox>
-          </div>
-        ) : null}
+        {/* Every member's box sits in the same cell, so the slide keeps one size and only fades. */}
+        <div className="mt-4 grid">
+          {crew.map((c) => {
+            const shown = c.id === active;
+            const tasks = crewTasks(s, c);
+            return (
+              <div
+                key={c.id}
+                aria-hidden={!shown}
+                className={cn(
+                  "col-start-1 row-start-1 transition-opacity duration-500 ease-out",
+                  shown ? "opacity-100" : "pointer-events-none opacity-0",
+                )}
+              >
+                <DialogueBox speaker={c.name} role={c.role}>
+                  {c.about}
+                  {tasks.length > 0 ? (
+                    <span className="mt-2 block text-lg text-primary">For you: {tasks.join(" · ")}.</span>
+                  ) : null}
+                </DialogueBox>
+              </div>
+            );
+          })}
+        </div>
         <ActionButton className="mt-5 self-start" disabled={met.length < crew.length} onClick={onNext}>
           One week later <ArrowRight className="size-5" />
         </ActionButton>
@@ -280,94 +365,78 @@ export function CrewScene({ scenario: s, onNext }: SceneProps) {
   );
 }
 
-type Line = { who: "manager" | "player"; text: string };
-
 export function TalkScene({ scenario: s, onNext }: SceneProps) {
-  const [script, setScript] = useState<Line[]>([
-    {
-      who: "manager",
-      text: `Welcome to Belval Digital, ${s.firstName}. I am ${manager.name}, your one contact here. Tell me, what is not working today?`,
-    },
-  ]);
-  const [pos, setPos] = useState(0);
-  const [discussed, setDiscussed] = useState<number[]>([]);
-  const [closing, setClosing] = useState(false);
-  const line = script[pos];
-  const atEnd = pos >= script.length - 1;
-  const say = (lines: Line[]) => {
-    playCue("click");
-    setScript(lines);
-    setPos(0);
-  };
+  // One screen: tick each problem, the manager's answer appears right under it.
+  const [told, setTold] = useState<number[]>([]);
+  const allTold = told.length >= s.problems.length;
   return (
     <>
-      <Backdrop src={manager.photo} focus="top" />
+      <Backdrop src={manager.photo} video={manager.motion} focus="right" tone="soft" />
       <Scene>
-        <StageKicker n={1} />
-        <p className="mt-1 mb-3 font-display text-3xl leading-none font-black uppercase">{howItWorks[0]?.text}</p>
-        {line ? (
-          <div key={`${pos}-${line.text}`}>
-            <DialogueBox
-              speaker={line.who === "manager" ? manager.name : s.firstName}
-              role={line.who === "manager" ? manager.role : s.role}
-              {...(line.who === "player" ? { avatar: s.images.portrait } : {})}
-              footer={
-                !atEnd ? (
-                  <ActionButton variant="ghost" onClick={() => { playCue("click"); setPos(pos + 1); }}>
-                    Continue <ArrowRight className="size-5" />
-                  </ActionButton>
-                ) : closing ? (
-                  <ActionButton onClick={onNext}>
-                    See your plan <ArrowRight className="size-5" />
-                  </ActionButton>
-                ) : (
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <p className="hud-label text-muted-foreground sm:col-span-2">
-                      {discussed.length >= 2
-                        ? "Tell her more, or ask for a solution"
-                        : "Choose what to tell her. She answers who solves it."}
-                    </p>
-                    {s.problems.map((p, i) => (
-                      <button
-                        key={p.short}
-                        type="button"
-                        disabled={discussed.includes(i)}
-                        onClick={() => {
-                          setDiscussed((d) => [...d, i]);
-                          say([{ who: "player", text: p.full }, { who: "manager", text: p.reply }]);
-                        }}
-                        className="flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-border bg-secondary px-4 py-2 text-left font-medium hover:border-primary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
-                      >
-                        {discussed.includes(i) ? <Check className="size-4 shrink-0 text-success" /> : <span className="shrink-0 text-primary">▸</span>}
-                        {p.short}
-                      </button>
-                    ))}
-                    {discussed.length >= 2 ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setClosing(true);
-                          say([
-                            { who: "player", text: s.quote },
-                            {
-                              who: "manager",
-                              text: `We have a ready package for that. It fits your budget of ${s.budget}. Let me show you on my laptop.`,
-                            },
-                          ]);
-                        }}
-                        className="min-h-12 cursor-pointer rounded-md bg-primary px-4 py-2 text-left font-bold text-primary-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring sm:col-span-2"
-                      >
-                        ▸ “{s.quote}”
-                      </button>
-                    ) : null}
-                  </div>
-                )
-              }
-            >
-              {line.text}
-            </DialogueBox>
-          </div>
-        ) : null}
+        {/* Left: what she says. Right stays free, so the player sees her across the desk. */}
+        <div>
+          <StageKicker n={1} />
+          <p className="text-poster mt-1 font-display text-4xl leading-none font-black uppercase">
+            {howItWorks[0]?.text}
+          </p>
+          <Panel className="mt-4 sm:p-6 lg:max-w-[40%]">
+            <p className="font-display text-2xl leading-none font-black uppercase text-primary">
+              {manager.name} <span className="hud-label ml-2 text-muted-foreground">{manager.role}</span>
+            </p>
+            <p className="mt-3 text-xl leading-normal">
+              {allTold
+                ? `We have a ready package for that, ${s.firstName}. It fits your budget of ${s.budget}.`
+                : `Welcome, ${s.firstName}. I am your one contact here. What is not working today? Tick each one.`}
+            </p>
+          </Panel>
+        </div>
+        <ul className="mt-auto grid gap-3 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+          {s.problems.map((p, i) => {
+            const done = told.includes(i);
+            return (
+              <li key={p.short}>
+                <button
+                  type="button"
+                  aria-pressed={done}
+                  onClick={() => {
+                    if (done) return;
+                    playCue("click");
+                    setTold((t) => [...t, i]);
+                  }}
+                  className={cn(
+                    "glass-panel flex h-full w-full cursor-pointer flex-col gap-3 rounded-md border-2 p-4 text-left transition-colors duration-300 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
+                    done ? "border-success" : "border-border hover:border-primary",
+                  )}
+                >
+                  <span className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+                    <span
+                      className={cn(
+                        "mt-0.5 flex size-7 items-center justify-center rounded-sm border-2 transition-colors duration-300",
+                        done ? "border-success bg-success text-primary-foreground" : "border-foreground/60",
+                      )}
+                    >
+                      {done ? <Check className="size-5" /> : null}
+                    </span>
+                    <span className="min-w-0 text-lg leading-snug font-bold">{p.short}</span>
+                  </span>
+                  {/* The answer always keeps its space, so ticking never moves the slide. */}
+                  <span
+                    aria-hidden={!done}
+                    className={cn(
+                      "block text-base leading-normal text-foreground/85 transition-opacity duration-500",
+                      done ? "opacity-100" : "opacity-0",
+                    )}
+                  >
+                    {p.reply}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <ActionButton className="mt-5 self-start" disabled={!allTold} onClick={onNext}>
+          See your plan <ArrowRight className="size-5" />
+        </ActionButton>
       </Scene>
     </>
   );
@@ -376,36 +445,48 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
 export function ProposalScene({ scenario: s, onNext }: SceneProps) {
   return (
     <>
-      <Backdrop src={manager.photo} tone="full" />
-      <Scene align="center">
-        <div className="mx-auto w-full max-w-4xl">
-          <div className="rounded-t-xl border-4 border-b-0 border-muted bg-background p-4 shadow-panel sm:p-6">
-            <StageKicker n={2} note={`Your plan, ${s.firstName}`} />
-            <h1 className="mt-1 font-display text-4xl leading-none font-black uppercase sm:text-6xl">
-              {s.packageName} <span className="text-brand-gradient">+ {s.packageAddOn}</span>
-            </h1>
-            <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {s.services.map((sv) => (
-                <li key={sv.title} className="overflow-hidden rounded-md border border-border bg-secondary">
-                  <img src={sv.image} alt="" width={496} height={498} loading="lazy" className="aspect-[16/10] w-full object-cover" />
-                  <div className="p-2">
-                    <p className="text-sm leading-tight font-bold">{sv.title}</p>
-                    <p className="hud-label mt-1 text-primary">by {sv.by}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-              <p className="font-display text-2xl font-black text-primary">Price: fits your budget of {s.budget}</p>
-              <p className="text-sm text-muted-foreground">Date: website live in about one week</p>
-              <p className="text-sm text-muted-foreground">One contact: {manager.name}</p>
-            </div>
+      <Backdrop src={asset("belval-lamp")} tone="dim" />
+      <Scene>
+        <Kicker>Step 2 of 5 · Your plan, {s.firstName}</Kicker>
+        <h1 className="text-poster mt-1 font-display text-4xl leading-none font-black uppercase sm:text-6xl">
+          {s.packageName} <span className="text-brand-gradient">+ {s.packageAddOn}</span>
+        </h1>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          {s.services.map((sv) => (
+            <li
+              key={sv.title}
+              className="glass-panel grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-lg border border-border p-3 backdrop-blur-md"
+            >
+              {/* The whole square picture, uncropped, beside its caption. */}
+              <img
+                src={sv.image}
+                alt=""
+                width={496}
+                height={498}
+                loading="lazy"
+                className="size-24 rounded-md object-cover sm:size-36"
+              />
+              <div className="min-w-0">
+                <p className="text-lg leading-tight font-bold sm:text-xl">{sv.title}</p>
+                <p className="hud-label mt-2 text-muted-foreground">by {sv.by}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {/* Button first, in the same left corner as on every other slide; the price follows it. */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <ActionButton className="min-h-14 shrink-0 px-7" onClick={onNext}>
+            Review the contract <ArrowRight className="size-5" />
+          </ActionButton>
+          <div className="order-first w-full sm:order-none sm:w-auto">
+            <p className="text-poster font-display text-3xl leading-none font-black text-primary sm:text-4xl">
+              Price: fits your budget of {s.budget}
+            </p>
+            <p className="mt-2 text-legible text-lg text-foreground">
+              Website live in about one week · One contact: {manager.name}
+            </p>
           </div>
-          <div className="mx-auto h-3 w-[104%] -translate-x-[2%] rounded-b-xl bg-muted" />
         </div>
-        <ActionButton className="mt-6 self-center" onClick={onNext}>
-          Review the contract <ArrowRight className="size-5" />
-        </ActionButton>
       </Scene>
     </>
   );
@@ -453,13 +534,13 @@ export function ContractScene({ scenario: s, onNext }: SceneProps) {
         <div className="mx-auto w-full max-w-2xl rounded-lg bg-paper p-5 text-paper-foreground shadow-panel sm:p-8">
           <p className="hud-label">Fictional contract · part of the game</p>
           <h1 className="mt-1 font-display text-4xl leading-none font-black uppercase">Digital service agreement</h1>
-          <p className="mt-3 text-sm">
+          <p className="mt-3 text-base">
             Between <strong>Belval Digital</strong>, Technoport, Belval, and <strong>{s.name}</strong>, {s.role}.
           </p>
-          <p className="mt-2 text-sm">
+          <p className="mt-2 text-base">
             Package: <strong>{s.packageName} + {s.packageAddOn}</strong>. Budget: <strong>{s.budget}</strong>. Website live in about one week.
           </p>
-          <ul className="mt-2 grid gap-x-4 text-sm sm:grid-cols-2">
+          <ul className="mt-2 grid gap-x-4 text-base sm:grid-cols-2">
             {s.services.map((sv) => (
               <li key={sv.title}>✓ {sv.title}</li>
             ))}
@@ -493,7 +574,7 @@ export function ContractScene({ scenario: s, onNext }: SceneProps) {
               drawing.current = false;
             }}
           />
-          <div className="mt-3 flex flex-wrap gap-3 text-sm font-bold">
+          <div className="mt-3 flex flex-wrap gap-3 text-base font-bold">
             <button type="button" onClick={autoSign} className="min-h-11 cursor-pointer underline">
               Sign as {s.name}
             </button>
@@ -517,14 +598,14 @@ export function ContractScene({ scenario: s, onNext }: SceneProps) {
   );
 }
 
-function MissionHead({ stage, note, a, b, text }: { stage: number; note?: string; a: string; b: string; text: string }) {
+function MissionHead({ stage, note, a, b, text, compact = false }: { stage: number; note?: string; a: string; b: string; text: string; compact?: boolean }) {
   return (
     <>
       <StageKicker n={stage} {...(note ? { note } : {})} />
-      <Title className="mt-2">
+      <Title className={cn("mt-2", compact && "max-w-3xl sm:text-6xl")}>
         {a} <span className="text-brand-gradient">{b}</span>
       </Title>
-      <p className="mt-3 max-w-xl text-lg text-foreground/90">{text}</p>
+      <p className={cn("text-legible mt-3 max-w-xl text-xl font-medium text-foreground", compact && "max-w-lg text-lg")}>{text}</p>
     </>
   );
 }
@@ -548,7 +629,7 @@ function TaskList({ tasks, onAllDone }: { tasks: string[]; onAllDone: (done: boo
                 setDone((d) => (d.includes(i) ? d : [...d, i]));
               }}
               className={cn(
-                "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md border px-4 py-2 text-left font-bold backdrop-blur-md focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
+                "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md border px-4 py-2 text-left font-bold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
                 ok ? "border-success bg-success/20" : "border-border bg-secondary hover:border-primary",
               )}
             >
@@ -568,60 +649,120 @@ export function MissionWebsite({ scenario: s, onNext }: SceneProps) {
   const [done, setDone] = useState(false);
   return (
     <>
-      <Backdrop src={s.images.website} />
-      <Scene>
-        <MissionHead stage={3} note="One week later" a="Review your" b="website" text={s.website.text} />
-        <p className="hud-label mt-4 text-muted-foreground">We create, you review · tap each part to approve it</p>
-        <TaskList tasks={s.website.tasks} onAllDone={setDone} />
-        <ActionButton className="mt-5 self-start" disabled={!done} onClick={onNext}>
-          Go live <ArrowRight className="size-5" />
-        </ActionButton>
+      <Backdrop src={asset("office-interior")} tone="full" />
+      <Scene align="center">
+        {/* Words on the left, the website picture on the right, so neither covers the other. */}
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
+          <div className="flex min-w-0 flex-col">
+            <MissionHead stage={3} note="One week later" a="Review your" b="website" text={s.website.text} />
+            <p className="text-legible hud-label mt-5 text-foreground">Tick each part to approve it</p>
+            <TaskList tasks={s.website.tasks} onAllDone={setDone} />
+            <ActionButton className="mt-6 self-start" disabled={!done} onClick={onNext}>
+              Go live <ArrowRight className="size-5" />
+            </ActionButton>
+          </div>
+          <img
+            src={s.images.website}
+            alt={`The new website for ${s.name}`}
+            width={1536}
+            height={1024}
+            className="order-first aspect-[3/2] w-full rounded-md border-2 border-border object-cover shadow-panel lg:order-none lg:aspect-[5/4]"
+          />
+        </div>
       </Scene>
     </>
   );
 }
 
 export function MissionGoogle({ scenario: s, onNext }: SceneProps) {
+  // The search plays by itself: the query is typed, the button is pressed, then the results drop in.
+  const [typed, setTyped] = useState(0);
+  const [pressed, setPressed] = useState(false);
   const [searched, setSearched] = useState(false);
+  const query = s.search.query;
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyped(query.length);
+      setSearched(true);
+      return;
+    }
+    const timers: number[] = [];
+    const start = 900;
+    const perChar = 75;
+    for (let i = 1; i <= query.length; i++) timers.push(window.setTimeout(() => setTyped(i), start + i * perChar));
+    const end = start + query.length * perChar;
+    timers.push(
+      window.setTimeout(() => {
+        setPressed(true);
+        playCue("click");
+      }, end + 500),
+    );
+    timers.push(window.setTimeout(() => setSearched(true), end + 950));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [query]);
   return (
     <>
-      <Backdrop src={s.images.google} />
+      <Backdrop src={asset("google-search")} tone="left" />
       <Scene>
         <MissionHead
           stage={4}
           note="Your site is live"
+          compact
           a="Get found"
           b="on Google"
-          text="Anastasia sets up SEO, Google Business Profile and Google Ads. Press Search to see what your clients see."
+          text="Anastasia sets up SEO, Google Business Profile and Google Ads. Watch what your clients see when they search."
         />
-        <div className="mt-5 max-w-xl rounded-lg bg-paper p-4 text-paper-foreground shadow-panel">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <p className="truncate rounded-full border border-paper-foreground/30 px-4 py-2">{s.search.query}</p>
-            <button
-              type="button"
-              onClick={() => {
-                playCue("click");
-                setSearched(true);
-              }}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-paper-foreground px-4 font-bold text-paper"
-            >
-              <Search className="size-4" /> Search
-            </button>
-          </div>
-          {searched ? (
-            <ol className="type-in mt-3 space-y-3">
-              {s.search.results.map((r, i) => (
-                <li key={r.url} className={cn("rounded-md p-2", i === 0 && "border-2 border-success")}>
-                  <p className="text-xs">
-                    {i === 0 ? <strong className="mr-2 rounded-sm bg-success px-1.5 py-0.5">#1 · You</strong> : null}
-                    {r.url}
-                  </p>
-                  <p className="font-bold underline">{r.title}</p>
-                  {r.text ? <p className="text-sm">{r.text}</p> : null}
-                </li>
+        <div className="mt-5 w-full max-w-xl self-start" data-testid="google-window">
+          <div className={cn("google-page grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-4 sm:gap-4 sm:p-5", searched ? "rounded-t-lg" : "rounded-lg shadow-panel")}>
+            <p className="text-3xl leading-none font-medium tracking-tight" aria-label="Google">
+              {["g-blue", "g-red", "g-yellow", "g-blue", "g-green", "g-red"].map((c, i) => (
+                <span key={i} className={`text-${c}`} aria-hidden="true">
+                  {"Google"[i]}
+                </span>
               ))}
-            </ol>
-          ) : null}
+            </p>
+            <div className="google-bar grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-full pl-5">
+              <p className="truncate text-base" aria-label={query}>
+                <span aria-hidden="true">{query.slice(0, typed)}</span>
+                {!searched ? <span className="caret-blink ml-px inline-block h-[1.1em] w-px bg-g-text align-text-bottom" aria-hidden="true" /> : null}
+              </p>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "flex size-11 items-center justify-center rounded-full text-g-blue transition-all duration-200",
+                  pressed && !searched && "scale-90 bg-g-line",
+                )}
+              >
+                <Search className="size-5" />
+              </span>
+            </div>
+          </div>
+          {/* Reserve results space from the first frame so slide fitting never changes the search width. */}
+          <div aria-hidden={!searched} className={cn("google-page rounded-b-lg px-4 pb-4 sm:px-5 sm:pb-5", searched ? "type-in shadow-panel" : "invisible")}>
+              <p className="border-b border-g-line pb-2 text-sm">
+                <span className="mr-4 border-b-[3px] border-g-blue pb-2 text-g-blue">All</span>
+                <span className="mr-4 text-g-muted">Maps</span>
+                <span className="mr-4 text-g-muted">Images</span>
+                <span className="text-g-muted">News</span>
+              </p>
+              <ol className="mt-3 space-y-4" data-testid="search-results">
+                {s.search.results.map((r, i) => (
+                  <li
+                    key={r.url}
+                    className={cn(i === 0 && "rounded-md border-2 border-g-green bg-g-green/10 p-3")}
+                  >
+                    {i === 0 ? (
+                      <strong className="mb-2 inline-flex items-center gap-1 rounded-full bg-g-green px-2.5 py-1 text-sm text-g-page">
+                        <Check className="size-4" /> #1 on Google · This is you
+                      </strong>
+                    ) : null}
+                    <p className="truncate text-sm leading-tight text-g-muted">{r.url}</p>
+                    <p className="mt-1 text-xl leading-snug text-g-link">{r.title}</p>
+                    {r.text ? <p className="text-sm leading-snug text-g-text">{r.text}</p> : null}
+                  </li>
+                ))}
+              </ol>
+          </div>
         </div>
         <ActionButton className="mt-5 self-start" disabled={!searched} onClick={onNext}>
           Next <ArrowRight className="size-5" />
@@ -635,7 +776,7 @@ export function MissionCity({ scenario: s, onNext }: SceneProps) {
   const [done, setDone] = useState(false);
   return (
     <>
-      <Backdrop src={s.images.city} />
+      <Backdrop src={s.images.city} tone="left" />
       <Scene>
         <MissionHead
           stage={4}
@@ -643,8 +784,10 @@ export function MissionCity({ scenario: s, onNext }: SceneProps) {
           b="everywhere"
           text="Ekaterina gives your brand one look everywhere. Denis connects a short, clear domain."
         />
-        <p className="mt-4 self-start rounded-full bg-paper px-4 py-2 font-bold text-paper-foreground">{s.city.domain}</p>
-        <p className="hud-label mt-4 text-muted-foreground">Tap each part to approve it</p>
+        <p className="mt-4 inline-flex h-10 items-center self-start rounded-full bg-paper px-4 leading-none font-bold text-paper-foreground">
+          {s.city.domain}
+        </p>
+        <p className="text-legible hud-label mt-4 text-foreground">Tap each part to approve it</p>
         <TaskList tasks={s.city.tasks} onAllDone={setDone} />
         <ActionButton className="mt-5 self-start" disabled={!done} onClick={onNext}>
           See the results <ArrowRight className="size-5" />
@@ -656,27 +799,35 @@ export function MissionCity({ scenario: s, onNext }: SceneProps) {
 
 export function MissionResults({ scenario: s, onNext }: SceneProps) {
   const [launched, setLaunched] = useState(false);
+  const compact = s.id === "sophie" || s.id === "nadia";
   return (
     <>
-      <Backdrop src={s.images.results} />
+      <Backdrop src={s.images.results} tone="left" drift={s.id !== "nadia"} />
       <Scene>
-        <MissionHead stage={5} a="Fill" b={s.results.titleEnd} text={howItWorks[4]?.text ?? ""} />
-        <div className="mt-5 grid max-w-xl gap-3 sm:grid-cols-2">
+        <MissionHead stage={5} a="Fill" b={s.results.titleEnd} text={howItWorks[4]?.text ?? ""} compact={compact} />
+        <div className={cn("mt-5 grid max-w-2xl gap-3 sm:grid-cols-2", compact && "mt-4 max-w-xl")}>
           {s.results.metrics.map((m) => (
-            <Panel key={m.label}>
-              <p className="hud-label text-muted-foreground">{m.label}</p>
-              <div className="mt-2 flex items-end gap-4">
-                <p className="font-display text-3xl font-black text-muted-foreground">{m.before.toLocaleString("en-US")}</p>
-                {launched ? (
-                  <p className="type-in font-display text-6xl leading-none font-black text-success">
-                    {m.after.toLocaleString("en-US")}
-                  </p>
-                ) : null}
+            <Panel key={m.label} className={cn(compact && "p-4 sm:p-4")}>
+              <p className="hud-label whitespace-nowrap text-foreground">{m.label}</p>
+              {/* Fixed first column, shared baseline: the numbers line up across both panels. */}
+              <div className={cn("mt-3 grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-3", compact && "mt-2 grid-cols-[3.5rem_minmax(0,1fr)]")}>
+                <p className={cn("font-display text-3xl leading-none font-black text-muted-foreground", compact && "text-2xl")}>
+                  {m.before.toLocaleString("en-US")}
+                </p>
+                <p
+                  className={cn(
+                    "font-display text-6xl leading-none font-black text-success",
+                    compact && "text-5xl",
+                    launched ? "type-in" : "invisible",
+                  )}
+                >
+                  <CountUp from={m.before} to={m.after} active={launched} />
+                </p>
               </div>
             </Panel>
           ))}
         </div>
-        <p className="mt-3 text-sm text-foreground/80">Grey: before. Green: example goal after six months, not a guaranteed result.</p>
+        <p className={cn("text-legible mt-3 text-base text-foreground", compact && "max-w-xl text-sm")}>Grey: before. Green: example goal after six months, not a guaranteed result.</p>
         {launched ? (
           <ActionButton className="mt-5 self-start" onClick={onNext}>
             See what you got <ArrowRight className="size-5" />
@@ -700,19 +851,16 @@ export function MissionResults({ scenario: s, onNext }: SceneProps) {
 export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; onReplay: () => void }) {
   return (
     <>
-      <Backdrop src={s.images.complete} focus="right" tone="left" />
+      <Backdrop src={s.images.complete} focus={s.id === "sophie" ? "right-soft" : "right"} tone="left" drift={s.id !== "sophie" && s.id !== "nadia"} />
       <Scene>
-        <div className="flex items-center gap-3">
-          <Avatar src={s.images.portrait} alt="" className="size-14" />
-          <Kicker>Mission passed · all five steps done</Kicker>
-        </div>
+        <Kicker>Mission passed · all five steps done</Kicker>
         <Title className="mt-2">
           {s.firstName} is <span className="text-brand-gradient">online</span>
         </Title>
-        <p className="mt-3 text-lg">
+        <p className="text-legible mt-3 max-w-2xl text-xl font-medium">
           {s.packageName} + {s.packageAddOn} · budget {s.budget} · one contact, {manager.name}
         </p>
-        <Panel className="mt-5 max-w-3xl">
+        <Panel className="mt-5 max-w-2xl">
           <p className="hud-label text-primary">What you got</p>
           <ul className="mt-2 space-y-3">
             {s.problems.map((p) => (
@@ -720,15 +868,19 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
                 <Check className="mt-1 size-5 text-success" />
                 <div>
                   <p className="font-bold">{p.solved}</p>
-                  <p className="text-sm text-muted-foreground line-through">{p.short}</p>
+                  <p className="text-base text-muted-foreground line-through">{p.short}</p>
                 </div>
               </li>
             ))}
           </ul>
         </Panel>
-        <ul className="mt-4 flex max-w-3xl flex-wrap gap-2">
+        {/* Four per row, so every character's tags fill two tidy rows. */}
+        <ul className="mt-4 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4">
           {s.badges.map((b) => (
-            <li key={b} className="hud-label flex items-center gap-1 rounded-full border border-success bg-scrim/70 px-3 py-2 backdrop-blur-md">
+            <li
+              key={b}
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md border border-success bg-scrim/75 px-3 py-2 text-sm leading-tight font-bold backdrop-blur-md"
+            >
               <Check className="size-4 text-success" /> {b}
             </li>
           ))}
@@ -738,7 +890,7 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
             href="https://www.belval-digital.lu"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-linear-to-r from-brand-pink to-brand-orange px-7 py-3 font-display text-lg font-black uppercase tracking-wider text-primary-foreground shadow-glow"
+            className="inline-flex min-h-12 items-center gap-2 rounded-[0.25rem] bg-action px-6 py-3 font-display text-xl font-black uppercase tracking-wider text-action-foreground shadow-action"
           >
             Book a Discovery Call <ArrowRight className="size-5" />
           </a>
@@ -746,7 +898,7 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
             Play another character
           </ActionButton>
         </div>
-        <p className="hud-label mt-4 text-muted-foreground">
+        <p className="text-legible hud-label mt-4 text-foreground">
           Technoport / 9 Avenue des Hauts-Fourneaux / L-4362 Esch-sur-Alzette
         </p>
       </Scene>

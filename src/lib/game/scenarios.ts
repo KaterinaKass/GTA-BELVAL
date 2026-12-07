@@ -5,12 +5,30 @@ import { asset, type AssetKey } from "./assets";
 export type CrewId = "ekaterina" | "jean-paul" | "denis" | "anastasia";
 export type CharacterId = "sophie" | "marco" | "lea" | "nadia";
 
+/** Desktop framing on the character-select slide only; all other photos keep their original crop. */
+export const selectPortraitZoom: Record<CharacterId, number> = {
+  sophie: 1.1,
+  marco: 1.04,
+  lea: 1.12,
+  nadia: 1.04,
+};
+
+/** Small vertical corrections keep all four eye lines together on desktop. Never positive, and zoom never below 1: either leaves an empty band on the card. */
+export const selectPortraitOffsetY: Record<CharacterId, string> = {
+  sophie: "0rem",
+  marco: "-1.25rem",
+  lea: "0rem",
+  nadia: "-0.25rem",
+};
+
 export type CrewMember = {
   id: CrewId;
   name: string;
   role: string;
   about: string;
   photo: string;
+  /** Short clip played once when the player ticks this person. */
+  motion?: string;
 };
 
 export const crew: CrewMember[] = [
@@ -20,6 +38,7 @@ export const crew: CrewMember[] = [
     role: "Product designer",
     about: "Designs your website: clear pages, booking, every screen size.",
     photo: asset("team-ekaterina"),
+    motion: asset("team-ekaterina-motion"),
   },
   {
     id: "jean-paul",
@@ -27,6 +46,7 @@ export const crew: CrewMember[] = [
     role: "Photographer",
     about: "Portraits, places and products. 30+ years, his own studio in Luxembourg.",
     photo: asset("team-jean-paul"),
+    motion: asset("team-jean-paul-motion"),
   },
   {
     id: "denis",
@@ -34,6 +54,7 @@ export const crew: CrewMember[] = [
     role: "Software engineer",
     about: "Registers your domain, sets up hosting and keeps the site fast.",
     photo: asset("team-denis"),
+    motion: asset("team-denis-motion"),
   },
   {
     id: "anastasia",
@@ -41,6 +62,7 @@ export const crew: CrewMember[] = [
     role: "SEO and ads",
     about: "Puts you on page one of Google and runs your Google and Meta ads.",
     photo: asset("team-anastasia"),
+    motion: asset("team-anastasia-motion"),
   },
 ];
 
@@ -49,6 +71,8 @@ export const manager = {
   name: "Anabelle",
   role: "Account manager",
   photo: asset("office-manager"),
+  // Looping clip of her chatting across the desk; the photo is its poster.
+  motion: asset("office-manager-talk"),
 };
 
 export type Service = { title: string; by: string; image: string };
@@ -80,6 +104,12 @@ export type Scenario = {
   badges: string[];
   images: {
     portrait: string;
+    /** Outdoors in Belval, facing forward: shown on the "Enter Belval Digital" slide. */
+    arrival: string;
+    /** Close rear view, walking toward the office in the automatic transition. */
+    approach: string;
+    /** Two-second clip of that walk; `approach` is its first frame. */
+    approachWalk: string;
     problem: string;
     website: string;
     google: string;
@@ -93,6 +123,9 @@ function images(id: CharacterId): Scenario["images"] {
   const k = (name: string) => asset(`${id}-${name}` as AssetKey);
   return {
     portrait: k("portrait"),
+    arrival: k("arrival"),
+    approach: k("approach"),
+    approachWalk: k("approach-walk"),
     problem: k("problem"),
     website: k("m1-website"),
     google: k("m2-google"),
@@ -171,16 +204,16 @@ export const scenarios: Scenario[] = [
       tasks: ["Sage-green brand colours", "A page for every service", "Online booking"],
     },
     search: {
-      query: "psychotherapist esch-sur-alzette",
+      query: "psychotherapy cabinet in Belval",
       results: [
         {
           url: "sophieweber-therapy.lu",
-          title: "Sophie Weber – Psychotherapy in Esch-sur-Alzette",
+          title: "Sophie Weber – Psychotherapy in Belval",
           text: "Individual and couples therapy in English, French and German. Book online.",
         },
         {
           url: "therapie-sud.lu",
-          title: "Cabinet Thérapie Sud – Psychologues à Esch-sur-Alzette",
+          title: "Cabinet Thérapie Sud – Psychologues à Esch",
         },
         { url: "psy-annuaire.lu", title: "Find a psychotherapist in Luxembourg – Directory" },
       ],
@@ -188,8 +221,8 @@ export const scenarios: Scenario[] = [
     results: {
       titleEnd: "the calendar",
       metrics: [
-        { label: "Website visits a month", before: 120, after: 640 },
-        { label: "Booking requests a month", before: 6, after: 22 },
+        { label: "Website visits / month", before: 120, after: 640 },
+        { label: "Booking requests / month", before: 6, after: 22 },
       ],
     },
     city: {
@@ -279,14 +312,14 @@ export const scenarios: Scenario[] = [
           text: "Open 7:30–18:00. Fresh pastries, oat milk, terrace by the blast furnaces.",
         },
         { url: "cafe-alzette.lu", title: "Café de l'Alzette – Breakfast and coffee in Esch" },
-        { url: "eat-esch.lu", title: "The best coffee in Esch-sur-Alzette – 2027 list" },
+        { url: "eat-esch.lu", title: "The best coffee in Esch – 2027 list" },
       ],
     },
     results: {
       titleEnd: "every table",
       metrics: [
-        { label: "Website visits a month", before: 0, after: 900 },
-        { label: "Catering requests a month", before: 2, after: 15 },
+        { label: "Website visits / month", before: 0, after: 900 },
+        { label: "Catering requests / month", before: 2, after: 15 },
       ],
     },
     city: {
@@ -327,9 +360,9 @@ export const scenarios: Scenario[] = [
       {
         short: "We have no event website.",
         full: "No event website. Tickets live in a spreadsheet and an inbox.",
-        solved: "An event website with speakers and ticket sales",
+        solved: "An event website, a mobile application and ticket sales",
         reply:
-          "Ekaterina builds the event website with speakers. Denis sets up tickets, domain and hosting.",
+          "Ekaterina builds the event website and mobile application. Denis sets up tickets, domain and hosting.",
       },
       {
         short: "The schedule changes every day.",
@@ -356,7 +389,7 @@ export const scenarios: Scenario[] = [
     packageName: "Full Brand Experience",
     packageAddOn: "Event Edition",
     services: services("lea", [
-      ["Event website and speakers", "Ekaterina"],
+      ["Event website and mobile application", "Ekaterina"],
       ["Event brand, badges, banners", "Ekaterina"],
       ["Tickets, domain, hosting", "Denis"],
       ["LinkedIn ads and press", "Anastasia"],
@@ -382,7 +415,7 @@ export const scenarios: Scenario[] = [
     results: {
       titleEnd: "every seat",
       metrics: [
-        { label: "Website visits a month", before: 0, after: 4000 },
+        { label: "Website visits / month", before: 0, after: 4000 },
         { label: "Tickets sold", before: 80, after: 600 },
       ],
     },
@@ -464,11 +497,11 @@ export const scenarios: Scenario[] = [
       tasks: ["Online booking with reminders", "Services and prices", "Instagram gallery"],
     },
     search: {
-      query: "hair salon esch-sur-alzette",
+      query: "hair salon in Belval",
       results: [
         {
           url: "glowstudio-esch.lu",
-          title: "Glow Studio – Hair and beauty in Esch-sur-Alzette",
+          title: "Glow Studio – Hair and beauty in Belval",
           text: "Cuts, colour, styling. See free times and book online in two taps.",
         },
         { url: "salon-lumiere.lu", title: "Salon Lumière – Coiffure et beauté, Esch" },
@@ -478,8 +511,8 @@ export const scenarios: Scenario[] = [
     results: {
       titleEnd: "every chair",
       metrics: [
-        { label: "Website visits a month", before: 150, after: 800 },
-        { label: "Online bookings a month", before: 0, after: 180 },
+        { label: "Website visits / month", before: 150, after: 800 },
+        { label: "Online bookings / month", before: 0, after: 180 },
       ],
     },
     city: {

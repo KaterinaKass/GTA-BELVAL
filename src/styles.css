@@ -159,6 +159,10 @@
  * Belval Digital game: the studio website's palette (night navy, ivory, violet → pink → orange,
  * Manrope, glass panels, pill buttons) with a GTA poster voice (condensed caps, hard drop shadows).
  */
+/* lg: starts with the desktop slide (60rem), so a 1023px preview already gets the slide layout. */
+@theme {
+  --breakpoint-lg: 60rem;
+}
 @theme inline {
   --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --font-sans: "Manrope", system-ui, sans-serif;
@@ -166,45 +170,74 @@
   --color-brand-violet: var(--brand-violet);
   --color-brand-pink: var(--brand-pink);
   --color-brand-orange: var(--brand-orange);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
   --color-success: var(--success);
   --color-paper: var(--paper);
   --color-paper-foreground: var(--paper-foreground);
   --color-scrim: var(--scrim);
+  --color-g-page: var(--g-page);
+  --color-g-text: var(--g-text);
+  --color-g-muted: var(--g-muted);
+  --color-g-line: var(--g-line);
+  --color-g-link: var(--g-link);
+  --color-g-blue: var(--g-blue);
+  --color-g-red: var(--g-red);
+  --color-g-yellow: var(--g-yellow);
+  --color-g-green: var(--g-green);
 }
+@source inline("text-g-blue text-g-red text-g-yellow text-g-green");
 
 :root {
   color-scheme: dark;
-  --radius: 0.875rem;
-  --background: oklch(0.13 0.015 265);
-  --foreground: oklch(0.955 0.011 85);
-  --card: oklch(0.17 0.05 268 / 90%);
-  --card-foreground: oklch(0.955 0.011 85);
-  --popover: oklch(0.2 0.06 268);
-  --popover-foreground: oklch(0.955 0.011 85);
-  --primary: oklch(0.7 0.23 352);
-  --primary-foreground: oklch(0.13 0.015 265);
-  --secondary: oklch(0.955 0.011 85 / 10%);
-  --secondary-foreground: oklch(0.955 0.011 85);
-  --muted: oklch(0.26 0.05 268);
-  --muted-foreground: oklch(0.955 0.011 85 / 72%);
-  --accent: oklch(0.81 0.14 68);
-  --accent-foreground: oklch(0.13 0.015 265);
-  --border: oklch(0.955 0.011 85 / 16%);
-  --input: oklch(0.955 0.011 85 / 20%);
-  --ring: oklch(0.7 0.23 352);
+  /* GTA look (user): near-black, amber names and highlights, hard edges. No pink, no site gradients. */
+  --radius: 0.25rem;
+  --background: oklch(0.12 0.004 80);
+  --foreground: oklch(0.97 0.004 90);
+  --card: oklch(0.17 0.006 80 / 80%);
+  --card-foreground: oklch(0.97 0.004 90);
+  --popover: oklch(0.14 0.004 80);
+  --popover-foreground: oklch(0.97 0.004 90);
+  --primary: oklch(0.82 0.16 72);
+  --primary-foreground: oklch(0.14 0.01 70);
+  --secondary: oklch(0.97 0.004 90 / 8%);
+  --secondary-foreground: oklch(0.97 0.004 90);
+  --muted: oklch(0.22 0.005 80);
+  --muted-foreground: oklch(0.97 0.004 90 / 78%);
+  --accent: oklch(0.82 0.16 72);
+  --accent-foreground: oklch(0.14 0.01 70);
+  --border: oklch(0.97 0.004 90 / 22%);
+  --input: oklch(0.97 0.004 90 / 22%);
+  --ring: oklch(0.82 0.16 72);
   --brand-blue: oklch(0.62 0.2 262);
   --brand-violet: oklch(0.53 0.27 290);
   --brand-pink: oklch(0.7 0.23 352);
   --brand-orange: oklch(0.81 0.14 68);
-  --success: oklch(0.8 0.17 158);
-  --paper: oklch(0.955 0.011 85);
-  --paper-foreground: oklch(0.2 0.06 268);
-  --scrim: oklch(0.11 0.02 265);
-  --gradient-brand: linear-gradient(100deg, var(--brand-violet), var(--brand-pink) 50%, var(--brand-orange));
-  --gradient-glass: linear-gradient(160deg, oklch(0.955 0.011 85 / 14%), oklch(0.955 0.011 85 / 4%));
-  --gradient-tint: linear-gradient(200deg, color-mix(in oklab, var(--brand-pink) 34%, transparent), transparent 45%, color-mix(in oklab, var(--brand-violet) 38%, transparent));
-  --shadow-glow: 0 0 44px -6px color-mix(in oklab, var(--primary) 65%, transparent);
-  --shadow-panel: 0 24px 60px -20px oklch(0 0 0 / 70%);
+  /* Main action button: solid amber, the user prefers it to a gradient. */
+  --action: oklch(0.82 0.16 72);
+  --action-foreground: oklch(0.14 0.01 70);
+  --shadow-action: 0.2rem 0.2rem 0 0 oklch(0 0 0 / 85%);
+  /* GTA "mission passed" green. */
+  --success: oklch(0.72 0.17 145);
+  --paper: oklch(0.96 0.005 90);
+  --paper-foreground: oklch(0.15 0.005 80);
+  --scrim: oklch(0.06 0.003 80);
+  /* The search screen imitates a real Google results page: white page, blue links, grey addresses. */
+  --g-page: oklch(1 0 0);
+  --g-text: oklch(0.42 0.01 260);
+  --g-muted: oklch(0.5 0.01 260);
+  --g-line: oklch(0.92 0.005 260);
+  --g-link: oklch(0.36 0.2 268);
+  --g-blue: oklch(0.62 0.19 259);
+  --g-red: oklch(0.63 0.21 27);
+  --g-yellow: oklch(0.83 0.17 85);
+  --g-green: oklch(0.65 0.17 150);
+  --gradient-brand: linear-gradient(var(--primary), var(--primary));
+  --gradient-glass: none;
+  /* Gritty colour grade: dark vignette and a warm sodium-light cast instead of the site's pink/violet wash. */
+  --gradient-tint: radial-gradient(ellipse at center, transparent 55%, oklch(0 0 0 / 38%) 100%), linear-gradient(180deg, color-mix(in oklab, var(--brand-orange) 8%, transparent), transparent 60%);
+  --shadow-glow: 0.2rem 0.2rem 0 0 oklch(0 0 0 / 85%);
+  --shadow-panel: 0.35rem 0.35rem 0 0 oklch(0 0 0 / 75%);
 }
 
 body {
@@ -213,14 +246,21 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Highlight words: solid GTA amber (name kept so scenes need no changes). */
 @utility text-brand-gradient {
-  background-image: var(--gradient-brand);
-  background-clip: text;
-  color: transparent;
+  color: var(--primary);
 }
 /* Poster lettering: a hard offset shadow, like a GTA title card. Works on gradient text too. */
 @utility text-poster {
-  filter: drop-shadow(0.035em 0.045em 0 var(--scrim));
+  -webkit-text-stroke: 0.03em var(--scrim);
+  paint-order: stroke fill;
+  text-shadow: 0.04em 0.05em 0 var(--scrim);
+}
+/* Body text laid straight on a photo: a soft dark halo keeps it readable on bright areas. */
+@utility text-legible {
+  text-shadow:
+    0 1px 2px var(--scrim),
+    0 0 0.9em var(--scrim);
 }
 /* Named without the bg- prefix so class merging keeps it next to other backgrounds. */
 @utility glass-panel {
@@ -230,10 +270,22 @@ body {
 /* Washes a photo in the site's violet and pink so every scene shares one palette. */
 @utility bg-site-tint {
   background-image: var(--gradient-tint);
-  mix-blend-mode: screen;
 }
 @utility bg-brand-gradient {
   background-image: var(--gradient-brand);
+}
+@utility google-page {
+  background: var(--g-page);
+  color: var(--g-text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+@utility google-bar {
+  background: var(--g-page);
+  color: oklch(0.2 0.01 260);
+  box-shadow: 0 1px 6px oklch(0.2 0.01 260 / 28%);
+}
+@utility shadow-action {
+  box-shadow: var(--shadow-action);
 }
 @utility shadow-glow {
   box-shadow: var(--shadow-glow);
@@ -243,10 +295,44 @@ body {
 }
 @utility hud-label {
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+/* Per-character desktop zoom without changing the portrait's aspect ratio or cropping on phones. */
+@utility select-portrait {
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  @media (min-width: 60rem) and (min-aspect-ratio: 5/4) {
+    background-position: center var(--select-y, 0rem);
+    background-size: calc(var(--select-zoom, 1) * 100%) auto;
+  }
+}
+/*
+ * Desktop: the game is a 16:10 slide and its type scales with the slide, like a presentation.
+ * Phones and portrait screens keep the full screen and normal type.
+ */
+@utility slide-frame {
+  width: 100%;
+  height: 100dvh;
+  @media (min-width: 60rem) and (min-aspect-ratio: 5/4) {
+    width: min(100vw, 160dvh);
+    height: min(100dvh, 62.5vw);
+  }
+}
+@media (min-width: 60rem) and (min-aspect-ratio: 5/4) {
+  html {
+    font-size: clamp(12px, calc(min(100vw, 160dvh) / 72), 32px);
+  }
+}
+/* On the desktop slide a scene never scrolls: Scene scales it to fit instead. */
+@utility slide-scene {
+  @media (min-width: 60rem) and (min-aspect-ratio: 5/4) {
+    overflow: hidden;
+    & > div > div { max-width: none; }
+  }
 }
 @utility scene-in {
   animation: scene-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -262,6 +348,9 @@ body {
 }
 @utility pulse-ring {
   animation: pulse-ring 1.8s ease-out infinite;
+}
+@utility caret-blink {
+  animation: caret-blink 1s steps(1) infinite;
 }
 @utility type-in {
   animation: type-in 450ms ease-out both;
@@ -286,6 +375,9 @@ body {
 @keyframes pulse-ring {
   from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 70%, transparent); }
   to { box-shadow: 0 0 0 26px transparent; }
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
 }
 @keyframes type-in {
   from { opacity: 0; transform: translateY(6px); }

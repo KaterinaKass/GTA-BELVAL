@@ -35,3 +35,10 @@ use the editor.
 - The mission order is the `steps` array in `src/components/game/Game.tsx`; scenes are in `scenes.tsx`, shared pieces in `ui.tsx`.
 - Colors and motion are tokens/utilities in `src/styles.css`; components use semantic classes only.
 - The five stages (Call, Plan, Build, Launch, Grow) are `howItWorks` in `scenarios.ts`; `stageOf` in `Game.tsx` maps each step to one, and scenes label themselves with `StageKicker`. Why: the player is always the client and must see where they are.
+- On desktop the game is a 16:10 slide: `slide-frame` in `src/styles.css` sizes it and scales the root font with it; `Scene` in `ui.tsx` scales a scene down to fit so nothing scrolls (phones scroll instead); scene pictures (`Backdrop`) are `fixed` and bleed past the slide; the five-steps HUD overlays the picture with no logo. Why: the user wants presentation format, no scrolling, no separate black bar.
+- A team member's optional `motion` clip (in `scenarios.ts`) is mounted on their Build card only while ticked, so it plays once and rests on its last frame. Why: the user wants one play per tick, replay only after untick and tick again.
+- Buttons carry no `backdrop-blur`, `filter` or `transition-all`; they use a near-opaque fill and `transition-colors`. Why: over the moving scene picture those repaint every frame and the hand pointer flickers.
+- Content that appears on a tick (a manager answer, a team member's details) always keeps its space and only fades in. Why: a size change makes `Scene` rescale the whole slide, which looks like a jerk.
+
+- Results use the shared `CountUp` in `ui.tsx`, starting only after Six months later; final values stay in scenarios and reduced-motion skips the animation. Why: consistent gradual growth across all four clients.
+- Walking interlude posters must be extracted from the corresponding encoded clip’s first frame, not the generation reference. Why: the reference may use a different crop, causing a visible jump on playback.
