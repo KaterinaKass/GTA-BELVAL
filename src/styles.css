@@ -198,23 +198,23 @@
   --card-foreground: oklch(0.97 0.004 90);
   --popover: oklch(0.14 0.004 80);
   --popover-foreground: oklch(0.97 0.004 90);
-  --primary: oklch(0.82 0.16 72);
+  --primary: oklch(0.879 0.163 91.1);
   --primary-foreground: oklch(0.14 0.01 70);
   --secondary: oklch(0.97 0.004 90 / 8%);
   --secondary-foreground: oklch(0.97 0.004 90);
   --muted: oklch(0.22 0.005 80);
   --muted-foreground: oklch(0.97 0.004 90 / 78%);
-  --accent: oklch(0.82 0.16 72);
+  --accent: oklch(0.879 0.163 91.1);
   --accent-foreground: oklch(0.14 0.01 70);
   --border: oklch(0.97 0.004 90 / 22%);
   --input: oklch(0.97 0.004 90 / 22%);
-  --ring: oklch(0.82 0.16 72);
+  --ring: oklch(0.879 0.163 91.1);
   --brand-blue: oklch(0.62 0.2 262);
   --brand-violet: oklch(0.53 0.27 290);
   --brand-pink: oklch(0.7 0.23 352);
-  --brand-orange: oklch(0.81 0.14 68);
+  --brand-orange: oklch(0.879 0.163 91.1);
   /* Main action button: solid amber, the user prefers it to a gradient. */
-  --action: oklch(0.82 0.16 72);
+  --action: oklch(0.879 0.163 91.1);
   --action-foreground: oklch(0.14 0.01 70);
   --shadow-action: 0.2rem 0.2rem 0 0 oklch(0 0 0 / 85%);
   /* GTA "mission passed" green. */
@@ -383,10 +383,9 @@ body {
 @utility scene-in {
   animation: scene-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/* No lift: lifting the answers made them run into Anabelle's card. */
 @utility talk-actions {
-  @media (min-width: 60rem) and (min-aspect-ratio: 5/4) {
-    transform: translateY(calc(-1 * min(10dvh, 6.25vw)));
-  }
+  transform: none;
 }
 @utility backdrop-in {
   animation: backdrop-in 1100ms ease-out both;
@@ -454,4 +453,10 @@ body {
   .camera-drift, .walk-bob, .pulse-ring, .scene-in, .backdrop-in, .type-in {
     animation: none;
   }
+}
+
+/* Same yellow as the GTA VII banner on the studio site (#ffd23d), and sharp corners on every button, like the banner's Press start. */
+button,
+main a.inline-flex {
+  border-radius: 0;
 }

@@ -191,7 +191,8 @@ export function playCue(cue: Cue) {
       const gain = ctx.createGain();
       gain.gain.value = 0.65;
       source.connect(gain).connect(master);
-      source.start(0, 0, cue === "sign" ? 0.9 : 0.12);
+      // Skip the recording's first 30 ms of silence so the scratch starts with the stroke.
+      source.start(0, 0.03, cue === "sign" ? 0.9 : 0.12);
     } else void preloadPenSound();
   }
   if (cue === "select") {

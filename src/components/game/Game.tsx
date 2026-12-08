@@ -3,6 +3,7 @@ import { ArrowLeft, Maximize2, Minimize2, RotateCcw, Volume2, VolumeX, X } from 
 import { getScenario, howItWorks, type CharacterId } from "@/lib/game/scenarios";
 import { playCue, setSoundEnabled, setSoundScene } from "@/lib/game/sound";
 import { useGameKeyboard } from "./useGameKeyboard";
+import { closeGame } from "@/lib/game/embed";
 import {
   ApproachScene,
   CompleteScene,
@@ -243,9 +244,18 @@ export function Game() {
               >
                 {isFullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
               </button>
-              {/* Visual control only: Claude will connect it to the presentation block on the studio site. */}
+              {/* Tells the studio site (parent page) to close the game panel. */}
               <button
                 type="button"
+                onClick={() => {
+                  playCue("click");
+                  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+                  // On the site: close the panel. On the game's own page: back to the start screen.
+                  if (!closeGame()) {
+                    setCharacterId(null);
+                    setStep("title");
+                  }
+                }}
                 className={hudButtonClass}
                 aria-label="Close presentation"
                 title="Close"

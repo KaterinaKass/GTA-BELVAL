@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { bookCall, gameShareUrl } from "@/lib/game/embed";
 import { ArrowRight, Check, DoorOpen, RotateCcw, Search, Share2 } from "lucide-react";
 import { asset } from "@/lib/game/assets";
 import {
@@ -63,10 +64,10 @@ export function TitleScene({ onStart, soundOn = false }: { onStart: () => void; 
 
   const copyPresentationLink = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(gameShareUrl());
     } catch {
       const field = document.createElement("textarea");
-      field.value = window.location.href;
+      field.value = gameShareUrl();
       field.style.position = "fixed";
       field.style.opacity = "0";
       document.body.appendChild(field);
@@ -83,7 +84,7 @@ export function TitleScene({ onStart, soundOn = false }: { onStart: () => void; 
         await navigator.share({
           title: "Belval Digital — Interactive Presentation",
           text: "Step into Belval Digital and play through your own digital growth story.",
-          url: window.location.href,
+          url: gameShareUrl(),
         });
         setShareStatus("shared");
         return;
@@ -194,15 +195,10 @@ export function SelectScene({
       <Scene>
         <Kicker>You are the client</Kicker>
         <Title className="mt-2">Choose who you play</Title>
-        <p className="mt-2 text-legible text-foreground lg:whitespace-nowrap">
+        {/* One subtitle, one size. */}
+        <p className="mt-2 max-w-4xl text-legible text-lg text-foreground">
           Pick a business owner. You go through Belval Digital as them, in five steps:{" "}
           {howItWorks.map((h) => h.name).join(", ")}.
-        </p>
-        <p className="mt-2 text-legible text-lg text-foreground">
-          These are just four examples — we work with all kinds of businesses.{" "}
-          <a href="https://www.belval-digital.lu" target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline underline-offset-4 hover:text-paper">
-            Get in touch for a digital plan tailored to your industry.
-          </a>
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {scenarios.map((s) => {
@@ -252,13 +248,30 @@ export function SelectScene({
             );
           })}
         </div>
-        <ActionButton className="mt-6 self-start" disabled={!selected || confirmed} onClick={() => {
+        {/* Start, with a nudge for everyone whose trade is not in the lineup. */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <ActionButton className="shrink-0" disabled={!selected || confirmed} onClick={() => {
           if (!selected || confirmed) return;
           setConfirmed(true);
           confirmTimer.current = window.setTimeout(onNext, 500);
         }}>
           Start <ArrowRight className="size-5" />
         </ActionButton>
+          <p className="max-w-xl text-legible text-lg text-foreground">
+            Bakery? Plumber? Yoga studio? We work with every small business, our cast is just on a budget.{" "}
+            <a
+              href="https://www.belval-digital.lu"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (bookCall()) e.preventDefault();
+              }}
+              className="font-bold text-primary underline underline-offset-4 hover:text-paper"
+            >
+              Get in touch for a digital plan tailored to your industry.
+            </a>
+          </p>
+        </div>
       </Scene>
     </>
   );
@@ -489,7 +502,8 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
   const allTold = told.length >= s.problems.length;
   return (
     <>
-      <Backdrop src={manager.photo} video={manager.motion} focus="right" tone="soft" intro={false} />
+      {/* Video moved right so Anabelle sits clear of the text card. */}
+      <Backdrop src={manager.photo} video={manager.motion} scale={1.25} offsetX={12} tone="soft" intro={false} />
       <Scene>
         {/* Left: what she says. Right stays free, so the player sees her across the desk. */}
         <div>
@@ -497,7 +511,7 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
           <p className="text-poster mt-1 font-display text-4xl leading-none font-black uppercase">
             {howItWorks[0]?.text}
           </p>
-          <Panel className="mt-4 sm:p-6 lg:max-w-[40%]">
+          <Panel className="mt-4 sm:p-6 lg:max-w-[48%]">
             <p className="font-display text-2xl leading-none font-black uppercase text-primary">
               {manager.name} <span className="hud-label ml-2 text-muted-foreground">{manager.role}</span>
             </p>
@@ -713,7 +727,8 @@ export function ContractScene({ scenario: s, onNext }: SceneProps) {
           className="mt-6 self-center"
           disabled={!signed}
           onClick={() => {
-            playCue("sign");
+            // Pen sound only while a signature is being written, not on this button.
+            playCue("click");
             onNext();
           }}
         >
@@ -980,7 +995,7 @@ export function MissionResults({ scenario: s, onNext }: SceneProps) {
 export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; onReplay: () => void }) {
   return (
     <>
-      <Backdrop src={s.images.complete} focus={s.id === "sophie" ? "center" : "right"} tone="portrait" scale={s.id === "sophie" ? 1.4 : 1} offsetX={s.id === "sophie" ? 4 : s.id === "nadia" ? 2 : 0} offsetY={s.id === "nadia" ? 2 : 0} drift={s.id !== "sophie" && s.id !== "nadia"} />
+      <Backdrop src={s.images.complete} focus={s.id === "sophie" ? "center" : "right"} tone="portrait" scale={s.id === "sophie" ? 1.5 : 1} offsetX={s.id === "sophie" ? -6 : s.id === "nadia" ? 2 : 0} offsetY={s.id === "sophie" ? -12 : s.id === "nadia" ? 2 : 0} drift={s.id !== "sophie" && s.id !== "nadia"} />
       <Scene align="center" className="pb-12">
         <Kicker>Mission passed · all five steps done</Kicker>
         <Title className="mt-2">
@@ -1021,11 +1036,14 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
             href="https://www.belval-digital.lu"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-[0.25rem] bg-action px-4 py-4 font-display text-2xl font-black uppercase tracking-wider text-action-foreground shadow-action transition-colors hover:bg-paper hover:text-paper-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+            onClick={(e) => {
+              if (bookCall()) e.preventDefault();
+            }}
+            className="inline-flex min-h-16 cursor-pointer items-center justify-center gap-2 text-center rounded-[0.25rem] bg-action px-4 py-4 font-display text-2xl font-black uppercase tracking-wider text-action-foreground shadow-action transition-colors hover:bg-paper hover:text-paper-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
           >
             Book a Discovery Call <ArrowRight className="size-[1em] shrink-0" />
           </a>
-          <ActionButton className="min-h-16 px-4 py-4 text-2xl" variant="ghost" onClick={onReplay}>
+          <ActionButton className="min-h-16 px-4 py-4 text-center text-2xl" variant="ghost" onClick={onReplay}>
             Play another character
           </ActionButton>
         </div>
