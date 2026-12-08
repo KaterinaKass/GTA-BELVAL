@@ -441,6 +441,11 @@ body {
 @utility scene-soft-focus {
   filter: blur(2px);
 }
+@utility portrait-text-focus {
+  background: color-mix(in oklab, var(--scrim) 40%, transparent);
+  backdrop-filter: blur(6px);
+  mask-image: linear-gradient(to right, black 0%, black 35%, transparent 65%);
+}
 @utility intro-film-rest {
   filter: blur(3px);
 }

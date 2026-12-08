@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const actionVariants = cva(
-  "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[0.25rem] px-6 py-3 font-display text-xl font-black uppercase tracking-wider transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40",
+  "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[0.25rem] px-6 py-3 font-display text-xl font-black uppercase tracking-wider transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 [&>svg.lucide-arrow-right]:size-[1em] [&>svg.lucide-arrow-right]:shrink-0",
   {
     variants: {
       variant: {
@@ -94,6 +94,7 @@ export function Backdrop({
   videoMuted = true,
   videoRef,
   soften = false,
+  softenLeft = false,
   videoAtRest = false,
   onVideoEnded,
 }: {
@@ -105,6 +106,7 @@ export function Backdrop({
   videoMuted?: boolean;
   videoRef?: Ref<HTMLVideoElement>;
   soften?: boolean;
+  softenLeft?: boolean;
   videoAtRest?: boolean;
   onVideoEnded?: () => void;
   priority?: boolean;
@@ -179,6 +181,7 @@ export function Backdrop({
           tone === "portrait" && "bg-linear-to-r from-scrim/85 via-scrim/20 via-40% to-transparent to-65%",
         )}
       />
+      {softenLeft && <div className="portrait-text-focus absolute inset-0" />}
       {/* Darkens the top of the picture so the logo and the five steps read directly on it. */}
       <div className="absolute inset-x-0 top-0 h-36 bg-linear-to-b from-scrim/65 via-scrim/25 to-transparent" />
     </div>
@@ -237,19 +240,31 @@ export function Scene({
       outer.dataset["fit"] = z.toFixed(2);
     };
 
+    let frame: number | null = null;
+    let active = true;
+    const schedule = () => {
+      if (!active || frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        apply();
+      });
+    };
+
     apply();
-    const observer = new ResizeObserver(apply);
+    const observer = new ResizeObserver(schedule);
     observer.observe(outer);
     observer.observe(content);
     for (const child of content.children) observer.observe(child);
-    const mutations = new MutationObserver(apply);
+    const mutations = new MutationObserver(schedule);
     mutations.observe(content, { childList: true, subtree: true, characterData: true });
-    media.addEventListener("change", apply);
-    void document.fonts?.ready.then(apply);
+    media.addEventListener("change", schedule);
+    void document.fonts?.ready.then(schedule);
     return () => {
+      active = false;
+      if (frame !== null) cancelAnimationFrame(frame);
       observer.disconnect();
       mutations.disconnect();
-      media.removeEventListener("change", apply);
+      media.removeEventListener("change", schedule);
     };
   }, []);
 

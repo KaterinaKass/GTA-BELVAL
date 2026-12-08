@@ -30,17 +30,19 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Game structure
-- Character backgrounds use the portrait scrim with no global vignette, fading to clear on the character side; action arrows keep the standard size and stroke. Why: readable text without dimming faces or inconsistent button icons.
+- Character backgrounds use the portrait scrim with no global vignette, fading to clear on the character side. Why: readable text without dimming faces.
+- ActionButton arrows scale to one label em with the standard stroke; the contract grid reserves matching one-em sides and caps its width to its container. Why: large actions need proportionate arrows without losing centered labels or equal edge spacing.
+- Preload the pen recording on the plan before signing; start at its audible beginning and cue on pointer contact. Why: drawing and automatic signing need immediate sound without a quiet lead-in.
 - Keep Call choices and its action in one `talk-actions` group, shifted together only in desktop slide mode; center the contract button label independently of its arrow. Why: consistent requested positioning for every client without moving the Call heading.
 - Keyboard navigation lives in `useGameKeyboard.ts`: arrows focus enabled visible controls and select marked player cards, Enter keeps native activation, and keyboard-led scene changes focus the first scene action. Why: visibly changing players without bypassing scene requirements or browser user gestures.
 - Keep the player picker keyed by step only; other scene keys may include the character. Why: choosing another player must preserve focus and not replay the picker entrance.
-- ArrowDown from a player card focuses the enabled Start action; horizontal arrows select players. Why: confirm a choice without traversing and selecting every remaining card.
+- ArrowDown from a player card focuses the enabled Start button, not introductory contact links; horizontal arrows select players. Why: confirm a choice without traversing and selecting every remaining card.
 - Scenario content (characters, packages, budgets, services, example goals) lives only in `src/lib/game/scenarios.ts`; scenes read it and never hard-code per-character copy. Why: the four presentations are the source of truth.
 - Images are asset pointers in `src/assets`, resolved through `src/lib/game/assets.ts`. Why: one typed lookup, no binaries in the repo.
 - The mission order is the `steps` array in `src/components/game/Game.tsx`; scenes are in `scenes.tsx`, shared pieces in `ui.tsx`.
 - Colors and motion are tokens/utilities in `src/styles.css`; components use semantic classes only.
 - The five stages (Call, Plan, Build, Launch, Grow) are `howItWorks` in `scenarios.ts`; `stageOf` in `Game.tsx` maps each step to one, and scenes label themselves with `StageKicker`. Why: the player is always the client and must see where they are.
-- On desktop the game is a 16:10 slide: `slide-frame` in `src/styles.css` sizes it and scales the root font with it; `Scene` in `ui.tsx` scales a scene down to fit so nothing scrolls (phones scroll instead); scene pictures (`Backdrop`) are `fixed` and bleed past the slide; the five-steps HUD overlays the picture with no logo. Why: the user wants presentation format, no scrolling, no separate black bar.
+- On desktop the game is a 16:10 slide: `slide-frame` in `src/styles.css` sizes it and scales the root font with it; `Scene` in `ui.tsx` scales a scene down to fit so nothing scrolls (phones scroll instead); observer-driven fitting is batched in animation frames; scene pictures (`Backdrop`) are `fixed` and bleed past the slide; the five-steps HUD overlays the picture with no logo. Why: presentation format without scrolling or resize-observer feedback loops.
 - A team member's optional `motion` clip (in `scenarios.ts`) is mounted on their Build card only while ticked, so it plays once and rests on its last frame. Why: the user wants one play per tick, replay only after untick and tick again.
 - Buttons carry no `backdrop-blur`, `filter` or `transition-all`; they use a near-opaque fill and `transition-colors`. Why: over the moving scene picture those repaint every frame and the hand pointer flickers.
 - Content that appears on a tick (a manager answer, a team member's details) always keeps its space and only fades in. Why: a size change makes `Scene` rescale the whole slide, which looks like a jerk.

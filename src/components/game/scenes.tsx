@@ -148,8 +148,8 @@ export function TitleScene({ onStart, soundOn = false }: { onStart: () => void; 
 export function ProblemScene({ onNext }: { onNext: () => void }) {
   return (
     <>
-      <Backdrop src={asset("belval-dusk")} soften drift={false} scale={1.1} offsetY={4} tone="left" />
-      <Scene>
+      <Backdrop src={asset("belval-dusk")} soften drift={false} scale={1.1} offsetY={4} tone="portrait" />
+      <Scene align="center" className="pb-12">
         <Kicker>The problem</Kicker>
         <Title className="mt-2">
           The city has <span className="text-accent">a problem</span>
@@ -166,7 +166,7 @@ export function ProblemScene({ onNext }: { onNext: () => void }) {
             </li>
           ))}
         </ul>
-        <ActionButton className="mt-4 self-start" onClick={onNext}>
+        <ActionButton className="mt-6 min-h-16 self-start px-8 py-4 text-2xl" onClick={onNext}>
           Choose who you play <ArrowRight className="size-5" />
         </ActionButton>
       </Scene>
@@ -197,6 +197,12 @@ export function SelectScene({
         <p className="mt-2 text-legible text-foreground lg:whitespace-nowrap">
           Pick a business owner. You go through Belval Digital as them, in five steps:{" "}
           {howItWorks.map((h) => h.name).join(", ")}.
+        </p>
+        <p className="mt-2 text-legible text-lg text-foreground">
+          These are just four examples — we work with all kinds of businesses.{" "}
+          <a href="https://www.belval-digital.lu" target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline underline-offset-4 hover:text-paper">
+            Get in touch for a digital plan tailored to your industry.
+          </a>
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {scenarios.map((s) => {
@@ -547,7 +553,7 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
             );
           })}
         </ul>
-        <ActionButton className="mt-5 self-start" disabled={!allTold} onClick={onNext}>
+        <ActionButton className="mt-5 min-h-16 self-start px-8 py-4 text-2xl" disabled={!allTold} onClick={onNext}>
           See your plan <ArrowRight className="size-5" />
         </ActionButton>
         </div>
@@ -557,6 +563,7 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
 }
 
 export function ProposalScene({ scenario: s, onNext }: SceneProps) {
+  useEffect(() => { void preloadPenSound(); }, []);
   return (
     <>
       <Backdrop src={asset("belval-lamp")} tone="dim" />
@@ -587,8 +594,8 @@ export function ProposalScene({ scenario: s, onNext }: SceneProps) {
           ))}
         </ul>
         {/* Button first, in the same left corner as on every other slide; the price follows it. */}
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <ActionButton className="grid min-h-16 shrink-0 grid-cols-[1.25rem_auto_1.25rem] gap-3 px-6 py-4 text-2xl" onClick={onNext}>
+        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <ActionButton className="grid min-h-20 max-w-full shrink-0 grid-cols-[1em_auto_1em] gap-4 px-8 py-5 text-3xl" onClick={onNext}>
             <span aria-hidden="true" />
             <span>Review the contract</span>
             <ArrowRight className="size-5" />
@@ -677,6 +684,7 @@ export function ContractScene({ scenario: s, onNext }: SceneProps) {
               const p = point(e);
               k.c.beginPath();
               k.c.moveTo(p.x, p.y);
+              playCue("pen");
             }}
             onPointerMove={(e) => {
               if (!drawing.current) return;
@@ -894,7 +902,7 @@ export function MissionCity({ scenario: s, onNext }: SceneProps) {
   const [done, setDone] = useState(false);
   return (
     <>
-      <Backdrop src={s.images.city} tone="portrait" focus={s.id === "marco" ? "right" : "center"} drift={s.id !== "marco"} />
+      <Backdrop src={s.images.city} tone="portrait" softenLeft={s.id === "lea" || s.id === "nadia"} focus={s.id === "marco" ? "right" : "center"} drift={s.id !== "marco"} />
       <Scene>
         <MissionHead
           stage={4}
@@ -972,7 +980,7 @@ export function MissionResults({ scenario: s, onNext }: SceneProps) {
 export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; onReplay: () => void }) {
   return (
     <>
-      <Backdrop src={s.images.complete} focus={s.id === "sophie" ? "center" : "right"} tone="portrait" scale={s.id === "sophie" ? 1.22 : 1} offsetX={s.id === "sophie" ? 4 : 0} drift={s.id !== "sophie" && s.id !== "nadia"} />
+      <Backdrop src={s.images.complete} focus={s.id === "sophie" ? "center" : "right"} tone="portrait" scale={s.id === "sophie" ? 1.4 : 1} offsetX={s.id === "sophie" ? 4 : s.id === "nadia" ? 2 : 0} offsetY={s.id === "nadia" ? 2 : 0} drift={s.id !== "sophie" && s.id !== "nadia"} />
       <Scene align="center" className="pb-12">
         <Kicker>Mission passed · all five steps done</Kicker>
         <Title className="mt-2">
@@ -1008,16 +1016,16 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
             </li>
           ))}
         </ul>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 grid w-full max-w-2xl grid-cols-1 gap-2 sm:grid-cols-2">
           <a
             href="https://www.belval-digital.lu"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-[0.25rem] bg-action px-6 py-3 font-display text-xl font-black uppercase tracking-wider text-action-foreground shadow-action transition-colors hover:bg-paper hover:text-paper-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+            className="inline-flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-[0.25rem] bg-action px-4 py-4 font-display text-2xl font-black uppercase tracking-wider text-action-foreground shadow-action transition-colors hover:bg-paper hover:text-paper-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
           >
-            Book a Discovery Call <ArrowRight className="size-5" />
+            Book a Discovery Call <ArrowRight className="size-[1em] shrink-0" />
           </a>
-          <ActionButton variant="ghost" onClick={onReplay}>
+          <ActionButton className="min-h-16 px-4 py-4 text-2xl" variant="ghost" onClick={onReplay}>
             Play another character
           </ActionButton>
         </div>

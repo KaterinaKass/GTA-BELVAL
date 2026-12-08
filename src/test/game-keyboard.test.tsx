@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useGameKeyboard } from "@/components/game/useGameKeyboard";
 
-function Presentation() {
+function Presentation({ withContact = false }: { withContact?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState("choose");
   const [chosen, setChosen] = useState(false);
@@ -13,6 +13,7 @@ function Presentation() {
     <div ref={ref} data-testid="slide">
       <main key={step}>
         {step === "choose" ? <>
+          {withContact && <a href="https://www.belval-digital.lu">Get in touch</a>}
           <button data-player-card aria-pressed={chosen} onClick={() => setChosen(true)}>Player</button>
           <button disabled={!chosen} onClick={() => setStep("next")}>Continue</button>
           <button hidden>Hidden control</button>
@@ -33,6 +34,16 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("Presentation keyboard", () => {
+  it("ArrowDown from a player skips the contact link and focuses the enabled start action", () => {
+    render(<Presentation withContact />);
+    const player = screen.getByRole("button", { name: "Player" });
+    fireEvent.click(player);
+    player.focus();
+    fireEvent.keyDown(player, { key: "ArrowDown" });
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Get in touch" })).not.toHaveFocus();
+  });
+
   it("arrows select players and skip hidden/inert close", () => {
     render(<Presentation />);
     fireEvent.keyDown(document.body, { key: "ArrowRight" });

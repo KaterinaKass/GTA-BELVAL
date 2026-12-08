@@ -191,7 +191,7 @@ export function playCue(cue: Cue) {
       const gain = ctx.createGain();
       gain.gain.value = 0.65;
       source.connect(gain).connect(master);
-      source.start(0, 0.45, cue === "sign" ? 0.9 : 0.12);
+      source.start(0, 0, cue === "sign" ? 0.9 : 0.12);
     } else void preloadPenSound();
   }
   if (cue === "select") {

@@ -49,7 +49,7 @@ export function useGameKeyboard(slideRef: RefObject<HTMLDivElement | null>, step
       event.preventDefault();
       if (!available.length) return;
       if (event.key === "ArrowDown" && target instanceof HTMLElement && target.hasAttribute("data-player-card")) {
-        const action = available.find((control) => control.closest("main") && !control.hasAttribute("data-player-card"));
+        const action = available.find((control) => control.matches("button") && control.closest("main") && !control.hasAttribute("data-player-card"));
         if (action) { action.focus(); return; }
       }
       const next = index < 0 ? (forward ? 0 : available.length - 1)

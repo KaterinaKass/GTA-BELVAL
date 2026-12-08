@@ -41,4 +41,13 @@ describe("Selection sounds by block type", () => {
     expect(playCue).toHaveBeenCalledExactlyOnceWith("sign");
     vi.restoreAllMocks();
   });
+  it("hand signing plays the pen cue on contact, before moving", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ beginPath: vi.fn(), moveTo: vi.fn() } as unknown as CanvasRenderingContext2D);
+    render(<ContractScene scenario={scenario} onNext={vi.fn()} />);
+    const canvas = screen.getByLabelText("Signature field");
+    Object.defineProperty(canvas, "setPointerCapture", { value: vi.fn() });
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 20, clientY: 30 });
+    expect(playCue).toHaveBeenCalledExactlyOnceWith("pen");
+    vi.restoreAllMocks();
+  });
 });
