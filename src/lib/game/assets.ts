@@ -78,8 +78,8 @@ import w0 from "@/assets/sophie-approach-walk.mp4.asset.json";
 import w1 from "@/assets/marco-approach-walk.mp4.asset.json";
 import w2 from "@/assets/lea-approach-walk.mp4.asset.json";
 import w3 from "@/assets/nadia-approach-walk.mp4.asset.json";
-import titleDrone from "@/assets/belval-title-sky.mp4.asset.json";
-import titlePoster from "@/assets/belval-title-sky-poster.webp.asset.json";
+import titleDrone from "@/assets/belval-intro-gentle-fade.mp4.asset.json";
+import titlePoster from "@/assets/belval-intro-warm-poster.webp.asset.json";
 
 import lamp from "@/assets/belval-lamp.webp.asset.json";
 import arr0 from "@/assets/sophie-arrival.webp.asset.json";

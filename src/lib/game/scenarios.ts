@@ -188,7 +188,7 @@ export const scenarios: Scenario[] = [
           "Jean-Paul shoots your portrait and your practice. Ekaterina creates the logo, identity and brand book.",
       },
     ],
-    quote: "I just want someone who does it well, for a fair price.",
+    quote: "I just want someone who does it well, for a fair price. 🙏",
     packageName: "Business Presence",
     packageAddOn: "SEO and Google Ads",
     services: services("sophie", [
@@ -288,7 +288,7 @@ export const scenarios: Scenario[] = [
         reply: "Jean-Paul comes in for a food photoshoot: photos and short videos of your coffee.",
       },
     ],
-    quote: "My coffee is the best in Belval. Nobody knows it yet.",
+    quote: "My coffee is the best in Belval. Nobody knows it yet. 🥲",
     packageName: "Digital Growth",
     packageAddOn: "Food Photoshoot",
     services: services("marco", [
@@ -385,7 +385,7 @@ export const scenarios: Scenario[] = [
           "Our video team films the event and takes photos. Anastasia runs LinkedIn ads and press.",
       },
     ],
-    quote: "Eight weeks to fill 600 seats. Help.",
+    quote: "Eight weeks to fill 600 seats. Help. 😰",
     packageName: "Full Brand Experience",
     packageAddOn: "Event Edition",
     services: services("lea", [
@@ -481,7 +481,7 @@ export const scenarios: Scenario[] = [
         reply: "Jean-Paul comes for a studio photoshoot: team photos and short videos.",
       },
     ],
-    quote: "I want clients to book me at 2 a.m., not call me at 2 p.m.",
+    quote: "I want clients to book me at 2 a.m., not call me at 2 p.m. 😭",
     packageName: "Digital Growth",
     packageAddOn: "Studio Photoshoot",
     services: services("nadia", [

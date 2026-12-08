@@ -148,7 +148,7 @@ export function TitleScene({ onStart, soundOn = false }: { onStart: () => void; 
 export function ProblemScene({ onNext }: { onNext: () => void }) {
   return (
     <>
-      <Backdrop src={asset("belval-dusk")} soften drift={false} />
+      <Backdrop src={asset("belval-dusk")} soften drift={false} scale={1.1} offsetY={4} tone="left" />
       <Scene>
         <Kicker>The problem</Kicker>
         <Title className="mt-2">
@@ -194,7 +194,7 @@ export function SelectScene({
       <Scene>
         <Kicker>You are the client</Kicker>
         <Title className="mt-2">Choose who you play</Title>
-        <p className="mt-2 text-legible max-w-2xl text-foreground">
+        <p className="mt-2 text-legible text-foreground lg:whitespace-nowrap">
           Pick a business owner. You go through Belval Digital as them, in five steps:{" "}
           {howItWorks.map((h) => h.name).join(", ")}.
         </p>
@@ -271,27 +271,27 @@ export function ProfileScene({ scenario: s, onNext }: SceneProps) {
 
   return (
     <>
-      <Backdrop src={s.images.problem} tone="left" />
+      <Backdrop src={s.images.problem} tone="portrait" />
       <Scene>
         <Panel className="max-w-xl">
           <Kicker>You play as</Kicker>
           <h1 className="mt-1 font-display text-5xl leading-none font-black uppercase">{s.name}</h1>
           <p className="mt-1 text-muted-foreground">{s.role}</p>
           <dl className="mt-4 space-y-2">
-            {s.stats.map((st) => (
+            {s.stats.map((st, i) => (
               <div key={st.label} className="grid grid-cols-[7rem_minmax(0,1fr)_3rem] items-center gap-3">
-                <dt className="hud-label text-muted-foreground">{st.label}</dt>
-                <div className="h-2 overflow-hidden rounded-full bg-foreground/15">
-                  <div className="h-full bg-primary" style={{ width: `${statLevel[st.value] ?? 50}%` }} />
+                <dt className={cn("hud-label", st.value === "Max" ? "text-success" : st.value === "Low" || st.value === "None" ? "text-destructive" : "text-foreground")}>{st.label}</dt>
+                <div className="h-3 overflow-hidden rounded-full border border-foreground/35 bg-foreground/20">
+                  <div className={cn("profile-bar h-full", st.value === "Max" ? "bg-success" : st.value === "Low" || st.value === "None" ? "bg-destructive" : "bg-foreground")} style={{ width: `${statLevel[st.value] ?? 50}%`, animationDelay: `${i * 120}ms` }} />
                 </div>
-                <dd className="text-right text-base font-bold">{st.value}</dd>
+                <dd className={cn("profile-value text-right text-lg font-black", st.value === "Max" ? "text-success" : st.value === "Low" || st.value === "None" ? "text-destructive" : "text-foreground")} style={{ animationDelay: `${i * 120}ms` }}>{st.value}</dd>
               </div>
             ))}
           </dl>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div>
               <p className="hud-label text-muted-foreground">Budget</p>
-              <p className="font-display text-2xl font-black text-primary">{s.budget}</p>
+              <p className="budget-glint inline-block font-display text-2xl font-black text-primary">{s.budget}</p>
             </div>
             <div>
               <p className="hud-label text-muted-foreground">{s.extra.label}</p>
@@ -351,7 +351,7 @@ export function StreetScene({ scenario: s, onNext }: SceneProps) {
         <button
           type="button"
           onClick={onNext}
-          className="pulse-ring mx-auto mb-10 flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-4 font-display text-xl font-black uppercase text-primary-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+          className="pulse-ring mx-auto mb-10 flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-4 font-display text-xl font-black uppercase text-primary-foreground transition-colors hover:bg-paper hover:text-paper-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
         >
           <DoorOpen className="size-6" /> Enter Belval Digital
         </button>
@@ -502,7 +502,8 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
             </p>
           </Panel>
         </div>
-        <ul className="mt-auto grid gap-3 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="talk-actions mt-auto flex flex-col">
+        <ul className="grid gap-3 pt-6 sm:grid-cols-2 lg:grid-cols-4">
           {s.problems.map((p, i) => {
             const done = told.includes(i);
             return (
@@ -549,6 +550,7 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
         <ActionButton className="mt-5 self-start" disabled={!allTold} onClick={onNext}>
           See your plan <ArrowRight className="size-5" />
         </ActionButton>
+        </div>
       </Scene>
     </>
   );
@@ -563,7 +565,7 @@ export function ProposalScene({ scenario: s, onNext }: SceneProps) {
         <h1 className="text-poster mt-1 font-display text-4xl leading-none font-black uppercase sm:text-6xl">
           {s.packageName} <span className="text-brand-gradient">+ {s.packageAddOn}</span>
         </h1>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {s.services.map((sv) => (
             <li
               key={sv.title}
@@ -575,7 +577,7 @@ export function ProposalScene({ scenario: s, onNext }: SceneProps) {
                 alt=""
                 width={496}
                 height={498}
-                className="size-28 rounded-md object-cover sm:size-40"
+                className="size-32 rounded-md object-cover sm:size-48"
               />
               <div className="min-w-0">
                 <p className="text-lg leading-tight font-bold sm:text-xl">{sv.title}</p>
@@ -585,9 +587,11 @@ export function ProposalScene({ scenario: s, onNext }: SceneProps) {
           ))}
         </ul>
         {/* Button first, in the same left corner as on every other slide; the price follows it. */}
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <ActionButton className="min-h-14 shrink-0 px-7" onClick={onNext}>
-            Review the contract <ArrowRight className="size-5" />
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <ActionButton className="grid min-h-16 shrink-0 grid-cols-[1.25rem_auto_1.25rem] gap-3 px-6 py-4 text-2xl" onClick={onNext}>
+            <span aria-hidden="true" />
+            <span>Review the contract</span>
+            <ArrowRight className="size-5" />
           </ActionButton>
           <div className="order-first w-full sm:order-none sm:w-auto">
             <p className="text-poster font-display text-3xl leading-none font-black text-primary sm:text-4xl">
@@ -890,7 +894,7 @@ export function MissionCity({ scenario: s, onNext }: SceneProps) {
   const [done, setDone] = useState(false);
   return (
     <>
-      <Backdrop src={s.images.city} tone="left" />
+      <Backdrop src={s.images.city} tone="portrait" focus={s.id === "marco" ? "right" : "center"} drift={s.id !== "marco"} />
       <Scene>
         <MissionHead
           stage={4}
@@ -920,7 +924,7 @@ export function MissionResults({ scenario: s, onNext }: SceneProps) {
   const compact = s.id === "sophie" || s.id === "nadia";
   return (
     <>
-      <Backdrop src={s.images.results} tone="left" drift={s.id !== "nadia"} />
+      <Backdrop src={s.images.results} tone="portrait" drift={s.id !== "nadia"} />
       <Scene>
         <MissionHead stage={5} a="Fill" b={s.results.titleEnd} text={howItWorks[4]?.text ?? ""} compact={compact} />
         <div className={cn("mt-5 grid max-w-2xl gap-3 sm:grid-cols-2", compact && "mt-4 max-w-xl")}>
@@ -968,21 +972,21 @@ export function MissionResults({ scenario: s, onNext }: SceneProps) {
 export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; onReplay: () => void }) {
   return (
     <>
-      <Backdrop src={s.images.complete} focus="right" tone="left" scale={s.id === "sophie" ? 1.15 : 1} drift={s.id !== "sophie" && s.id !== "nadia"} />
-      <Scene>
+      <Backdrop src={s.images.complete} focus={s.id === "sophie" ? "center" : "right"} tone="portrait" scale={s.id === "sophie" ? 1.22 : 1} offsetX={s.id === "sophie" ? 4 : 0} drift={s.id !== "sophie" && s.id !== "nadia"} />
+      <Scene align="center" className="pb-12">
         <Kicker>Mission passed · all five steps done</Kicker>
         <Title className="mt-2">
           {s.firstName} is <span className="text-brand-gradient">online</span>
         </Title>
-        <p className="text-legible mt-3 max-w-2xl text-xl font-medium">
-          {s.packageName} + {s.packageAddOn} · budget {s.budget} · one contact, {manager.name}
+        <p className="text-legible mt-3 text-xl font-medium lg:whitespace-nowrap">
+          {s.packageName} + {s.packageAddOn} · budget {s.budget}
         </p>
         <Panel className="mt-5 max-w-2xl">
           <p className="hud-label text-primary">What you got</p>
           <ul className="mt-2 space-y-3">
             {s.problems.map((p) => (
               <li key={p.short} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
-                <Check className="mt-1 size-5 text-success" />
+                <span className="flex size-7 items-center justify-center rounded-full border-2 border-success bg-success text-primary-foreground shadow-deliverable"><Check className="size-4" /></span>
                 <div>
                   <p className="font-bold">{p.solved}</p>
                   <p className="text-base text-muted-foreground line-through">{p.short}</p>
@@ -999,7 +1003,8 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
               className="deliverable-reveal grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md border-2 border-success bg-scrim/95 px-3 py-3 text-base leading-tight font-bold text-foreground"
               style={{ animationDelay: `${i * 90}ms` }}
             >
-              <span className="flex size-7 items-center justify-center rounded-full border-2 border-success bg-success text-primary-foreground shadow-deliverable"><Check className="size-4" /></span> {b}
+              <span className="flex size-7 items-center justify-center rounded-full border-2 border-success bg-success text-primary-foreground shadow-deliverable"><Check className="size-4" /></span>
+              {s.id === "marco" && b === "+300 Google Maps reviews" ? <span><span className="block whitespace-nowrap">+300 Google</span><span className="block whitespace-nowrap">Maps reviews</span></span> : b}
             </li>
           ))}
         </ul>
@@ -1008,7 +1013,7 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
             href="https://www.belval-digital.lu"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-[0.25rem] bg-action px-6 py-3 font-display text-xl font-black uppercase tracking-wider text-action-foreground shadow-action"
+            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-[0.25rem] bg-action px-6 py-3 font-display text-xl font-black uppercase tracking-wider text-action-foreground shadow-action transition-colors hover:bg-paper hover:text-paper-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
           >
             Book a Discovery Call <ArrowRight className="size-5" />
           </a>
@@ -1016,9 +1021,6 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
             Play another character
           </ActionButton>
         </div>
-        <p className="text-legible hud-label mt-4 text-foreground">
-          Technoport / 9 Avenue des Hauts-Fourneaux / L-4362 Esch-sur-Alzette
-        </p>
       </Scene>
     </>
   );

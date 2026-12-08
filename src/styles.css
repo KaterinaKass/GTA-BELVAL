@@ -299,6 +299,31 @@ body {
 @utility shadow-deliverable {
   box-shadow: 0 0 9px color-mix(in oklab, var(--success) 40%, transparent);
 }
+@keyframes profile-bar-reveal {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@utility profile-bar {
+  transform-origin: left;
+  animation: profile-bar-reveal 650ms ease-out both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility profile-value {
+  animation: deliverable-reveal 500ms ease-out both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes budget-glint-pass {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@utility budget-glint {
+  background-image: linear-gradient(110deg, var(--primary) 40%, var(--paper) 50%, var(--primary) 60%);
+  background-size: 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: budget-glint-pass 1400ms ease-out 600ms both;
+  @media (prefers-reduced-motion: reduce) { animation: none; background: none; color: var(--primary); }
+}
 @keyframes deliverable-reveal {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -357,6 +382,11 @@ body {
 }
 @utility scene-in {
   animation: scene-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility talk-actions {
+  @media (min-width: 60rem) and (min-aspect-ratio: 5/4) {
+    transform: translateY(calc(-1 * min(10dvh, 6.25vw)));
+  }
 }
 @utility backdrop-in {
   animation: backdrop-in 1100ms ease-out both;

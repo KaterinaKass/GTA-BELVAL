@@ -83,6 +83,8 @@ export function Backdrop({
   src,
   priority = false,
   scale = 1,
+  offsetX = 0,
+  offsetY = 0,
   focus = "center",
   tone = "bottom",
   intro = true,
@@ -107,10 +109,12 @@ export function Backdrop({
   onVideoEnded?: () => void;
   priority?: boolean;
   scale?: number;
+  offsetX?: number;
+  offsetY?: number;
   intro?: boolean;
   drift?: boolean;
   focus?: "center" | "top" | "right" | "right-soft" | "approach";
-  tone?: "bottom" | "full" | "left" | "soft" | "dim";
+  tone?: "bottom" | "full" | "left" | "soft" | "dim" | "portrait";
 }) {
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden bg-scrim" aria-hidden="true">
@@ -120,7 +124,7 @@ export function Backdrop({
           "size-full transition-transform duration-[1400ms] ease-out",
           intro && "backdrop-in",
         )}
-        style={{ transform: `scale(${scale})`, transformOrigin: focus === "right" ? "right center" : "center" }}
+        style={{ transform: `translate(${offsetX}%, ${offsetY}%) scale(${scale})`, transformOrigin: focus === "right" ? "right center" : "center" }}
       >
         {video ? (
           <video
@@ -162,7 +166,7 @@ export function Backdrop({
           />
         )}
       </div>
-      <div className="bg-site-tint absolute inset-0" />
+      {tone !== "portrait" && <div className="bg-site-tint absolute inset-0" />}
       <div
         className={cn(
           "absolute inset-0",
@@ -172,6 +176,7 @@ export function Backdrop({
           tone === "dim" && "bg-scrim/75 backdrop-blur-lg",
           tone === "soft" && "bg-linear-to-t from-scrim/60 via-transparent to-transparent",
           tone === "left" && "bg-linear-to-r from-scrim/90 via-scrim/60 to-scrim/10",
+          tone === "portrait" && "bg-linear-to-r from-scrim/85 via-scrim/20 via-40% to-transparent to-65%",
         )}
       />
       {/* Darkens the top of the picture so the logo and the five steps read directly on it. */}

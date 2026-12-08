@@ -186,7 +186,7 @@ export function Game() {
             {objectives[step]}
           </p>
           <div className="flex flex-col-reverse gap-3 px-5 pt-4 sm:px-12 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-5">
-            <ol className="grid w-full grid-cols-5 gap-1.5 text-left lg:max-w-3xl" aria-label="How it works">
+            <ol className="grid w-full grid-cols-5 gap-1.5 text-left sm:-ml-3 lg:max-w-3xl" aria-label="How it works">
               {howItWorks.map((h, i) => (
                 <li key={h.name} {...(i === stage ? { "aria-current": "step" as const } : {})}>
                   <span

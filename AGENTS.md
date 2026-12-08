@@ -30,6 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Game structure
+- Character backgrounds use the portrait scrim with no global vignette, fading to clear on the character side; action arrows keep the standard size and stroke. Why: readable text without dimming faces or inconsistent button icons.
+- Keep Call choices and its action in one `talk-actions` group, shifted together only in desktop slide mode; center the contract button label independently of its arrow. Why: consistent requested positioning for every client without moving the Call heading.
 - Keyboard navigation lives in `useGameKeyboard.ts`: arrows focus enabled visible controls and select marked player cards, Enter keeps native activation, and keyboard-led scene changes focus the first scene action. Why: visibly changing players without bypassing scene requirements or browser user gestures.
 - Keep the player picker keyed by step only; other scene keys may include the character. Why: choosing another player must preserve focus and not replay the picker entrance.
 - ArrowDown from a player card focuses the enabled Start action; horizontal arrows select players. Why: confirm a choice without traversing and selecting every remaining card.
@@ -49,7 +51,8 @@ use the editor.
 - Crew selection plays one role-specific cue per tick; all cues obey the shared sound toggle and stop on untick or scene exit. Ekaterina uses the uploaded audio muxed into the colour-aligned video, whose muted prop follows Game sound. Why: preserve her original sound without separate-loading delay.
 - The manager loop is trimmed to active motion with a short end-to-start blend, and has no backdrop entrance blur. Why: avoid long resting sections on every repeat.
 - Encode all served video as H.264 yuv420p with faststart, never yuv444p. Why: the drone's 4:4:4 encode failed on browsers that only decode 4:2:0.
-- The drone slows into its own last frame rather than crossfading to a different still; only after ended does a gentle blur appear, cleared on replay. Why: natural stop without a crop jump.
+- The uploaded title sequence is slightly shortened and blends into the original warm Belval still inside the encoded clip; ended adds gentle blur and replay clears it. Why: the owner wants the familiar title picture back with a natural transition and fading soundtrack.
+- The title soundtrack has a gradual encoded fade beginning about twenty seconds before the end, reaching near-silence before playback ends; do not alter its video stream for audio-only edits. Why: imperceptible music disappearance with the same warm ending.
 - Player confirmation changes colours in-place for a short fixed interval, with no portrait transform, and cancels its timer on unmount. Why: clear Start feedback without a visual jerk or a delayed navigation after Back.
 - Keep the Game sound state synchronized with the shared sound engine; all interface, crew, pen and count-up cues use that engine. Why: the global mute must apply across every flow.
 
