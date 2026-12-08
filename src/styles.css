@@ -290,6 +290,23 @@ body {
 @utility shadow-glow {
   box-shadow: var(--shadow-glow);
 }
+@utility player-confirm-glow {
+  box-shadow: 0 0 12px color-mix(in oklab, var(--success) 75%, transparent), inset 0 0 14px color-mix(in oklab, var(--success) 35%, transparent);
+}
+@utility player-badge-glow {
+  box-shadow: 0 0 14px color-mix(in oklab, var(--success) 85%, transparent);
+}
+@utility shadow-deliverable {
+  box-shadow: 0 0 9px color-mix(in oklab, var(--success) 40%, transparent);
+}
+@keyframes deliverable-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@utility deliverable-reveal {
+  animation: deliverable-reveal 350ms ease-out both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
 @utility shadow-panel {
   box-shadow: var(--shadow-panel);
 }
@@ -317,6 +334,10 @@ body {
 @utility slide-frame {
   width: 100%;
   height: 100dvh;
+  &[data-keyboard="true"] :is(button, a, [tabindex="0"]):focus {
+    outline: 3px solid var(--primary);
+    outline-offset: -3px;
+  }
   @media (min-width: 60rem) and (min-aspect-ratio: 5/4) {
     width: min(100vw, 160dvh);
     height: min(100dvh, 62.5vw);
@@ -382,6 +403,16 @@ body {
 @keyframes type-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
+}
+
+@utility intro-film {
+  transition: filter 900ms ease;
+}
+@utility scene-soft-focus {
+  filter: blur(2px);
+}
+@utility intro-film-rest {
+  filter: blur(3px);
 }
 
 @media (prefers-reduced-motion: reduce) {

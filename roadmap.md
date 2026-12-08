@@ -1,74 +1,13 @@
 # Roadmap
-- [x] "Book a Discovery Call" link target stays www.belval-digital.lu for now; the user leaves the final target to be decided later on the GitHub side (Claude).
-- [x] GitHub: one-time copy of the code pushed to github.com/KaterinaKass/GTA-BELVAL (public) through the GitHub connection with /tmp-style script (git data API). Not auto-synced: re-copy after changes when the user asks, or the user connects Git sync (creates a separate repo).
-- [x] Make the game look harsher and closer to real GTA: no pink, no site gradients; amber, black, hard edges (keep logo and fonts).
-- [x] Retouch lines between the manager's eyebrows.
-- [x] Step 4 search screen: make it look like real Google Search results (white page, blue links, no green)
-- [x] Remove the Belval Digital logo from the top bar on all slides (takes space, colour does not fit); keep the brand only on the title screen
-- [x] Desktop: every slide fits without scrolling (slide may be slightly taller than 16:9, still presentation format)
-- [x] Google slide: query types itself, search presses itself, the player appears first, then Next unlocks
-- [x] Sophie search text: shorter, "in Belval" instead of Esch-sur-Alzette
-- [x] Readability pass on all slides: brighter photos and faces, more air, less harsh
-- [x] Back button on every step to return to the previous step
-- [x] Step 1 call with Anabelle: one screen, tick all four problems, no extra screen switches
-- [x] Plan slide: services large and full width, easy to see
-- [x] Review your website slide: text must not cover the website picture; readable text
-- [x] Step 4 Google slide: text readable after the search (picture no longer overpowers it), new background photo
-- [x] Step 2 plan: six service blocks look equally good and readable for all four characters (worst for the event organiser)
-- [x] Final slide (Mission passed): no avatar, tags in two rows, all four final photos without floating icons around the face, same layout for everyone
-- [x] Marco: better-looking, simpler coffee-shop background (fewer plants/details, no white window light)
-- [x] Léa (conference organiser): make her look younger
-- [x] Nadia "You play as" slide: lower her so her head does not touch the top; face level with her name
-- [x] Get found on Google: phone in the backdrop photo shows the Google home page (logo + search bar)
-- [x] Step 5 results slide (e.g. "Fill every chair"): align the three numbers, keep "/month" on one line, calmer photo with less detail for all characters
-- [x] Character select: Marco's head at the same height as the other three
-- [x] Nadia: more individual, memorable look (portrait first, then her other photos to match)
-- [x] "Enter Belval Digital" slide: small character photo is shot outdoors in Belval for all four — same background (Maison des Arts et des Étudiants, three-legged street lamps, no furnace towers), body facing forward, ready to walk in
-- [x] "Enter Belval Digital" slide: character photo the same height as the name panel beside it, so it no longer covers the sign in the backdrop
-- [x] Call with Anabelle: bright cosy daytime office, she sits across the desk on the right; no avatar on the panel; the four problems in one row
-- [x] Plan slide (worst for the event organiser): backdrop from the last slide of the reference presentation; calmer, lower-contrast service blocks whose pictures read clearly
-- [x] Character select: all four framed alike (same distance as Sophie and Léa; head tops, faces and bottoms level); Nadia redone younger, beautiful, with a cool individual look, then her other photos to match
-- [x] "Your team gets to work": ticking a member must not jerk the layout; make the change smooth (message was cut off mid-sentence)
-- [x] Buttons: the hand cursor flickers and jerks on hover; make it steady
-- [x] Add full-screen and a visual close control at the top right; make the existing controls and five steps smaller, remove the dark outline from the step lines, and align the steps with the scene's left edge. Close stays inert here: Claude will connect it to the game block on the studio site.
-- [x] Character select: bring Sophie and Léa closer to Marco's scale and reduce Nadia's head size slightly so all four look alike in size
-- [x] Character select refinement: zoom Marco, Léa and Sophie slightly and align all four face heights, raising Marco's face
-- [x] Character select: remove the black side bars around Nadia's zoomed-out portrait while retaining her smaller head size
-- [x] Nadia profile slide: smooth her frown and wrinkles and remove arm tattoos while preserving her identity and the phone conversation composition
-- [x] Arrival slide: research real Belval street lamps and replace the incorrect small tripod lamp behind Nadia with the accurate GuddeVol disc and three independent supports; verified against three uploaded reference photos
-- [x] Talk slide: move Anabelle left so her face is fully visible near the dialogue panel; make inactive step labels fully opaque
-- [x] Launch slide: align the website address in its browser bar and enlarge/move the phone so Google Reviews is easy to see
-- [x] Sophie's launch slide: replace the dark rainy scene with a positive dry daytime image of Sophie seeing her own ads, with a softer quiet area behind the text
-- [x] Sophie's results slide: reduce the heading and metric panels so the office and clients remain visible
-- [x] Sophie's final slide: move her slightly right, away from the text
-- [x] Make all primary amber action buttons the same size, especially Choose who you play
-- [x] Add an automatic one-second approach scene before Enter Belval Digital: close rear view of the selected character walking toward the office, matching hair and outfit, no click required; preloaded and immediately visible, Back from arrival skips the interlude
-- [x] Approach scene: the character really walks (a clip per character) and the scene lasts two seconds
-- [x] Character select: no black bands on the cards — extend photos (top on all, sides on Nadia, top on Léa) so each fills its whole rectangle
-- [x] Give the user the Anabelle office photo (talk step) as a file, for making a video elsewhere
-- [x] Problem slide: content fits the slide unscaled so its action button matches the other slides
-- [x] Talk slide: Anabelle is a looping 8-second clip (talks, nods, smiles, no zoom) made from the user's photo
-- [x] Build slide: motion clips for Jean-Paul (wink), Denis (turns head to viewer and back, like the user's sample but no zoom) and Anastasia (slowly tilts head to the other side); no zoom, plays once per tick like Ekaterina
-- [x] Léa's slide with the laptop ("online"): she sits too far right and the laptop touches the panels on the right — move her left / redraw so she holds the laptop nearer the centre
-- [x] Talk slide clip: Anabelle a little further left (closer to her panel), not talking — only smiling, nodding, looking at the viewer; fewer wrinkles, warm and sunny
-- [x] Google slide: the heading must not cover the phone in the picture
-- [x] Remove "Technoport" — just "Belval, Luxembourg" — and make that line readable on its background
-- [x] Slide two ("The city has a problem"): the action button must be the same height and in the same place as on slide three, at the user's window size (1023x605) too
-- [x] Plan slide (step 2 of 5, package + add-on): action button in the left corner like on other slides, the text right after it
-- [x] Build slide: Ekaterina's clip must match her photo exactly in colour and position (no jump when photo turns into video); no regeneration
-- [x] Final slide, Sophie: she is shown too large — her head must not touch the top of the slide
-- [x] Léa's profile slide photo (laptop + phones): too dark, skin too shiny, plot unpleasant — redraw brighter, matte skin, calmer
-- [x] "Enter Belval Digital" slide, Léa: the street lamp is unrealistic — match the real Belval lamps from the user's photos
-- [x] Talk slide: Anabelle slightly further right so her head and hair never touch the panel with her name
-- [x] Plan slide: background darker and more blurred so attention stays on the pictures in the blocks
-- [x] Léa plan: "Event website and speakers" -> "Event website and mobile application" (Ekaterina does not handle speakers)
-- [x] Plan slide kicker: drop the first "Plan", keep "Step 2 of 5 · Your plan, <name>"
-- [x] Google: shorten the search window, especially before results appear
-- [x] Léa Launch city picture: preserve conference banners and walking guests, dry ground, real three-legged disc lamps, softer left behind text
-- [x] All four results slides: green numbers count up gradually from a smaller number
-- [x] Nadia approach: remove the abrupt jerk at the beginning of her walking clip
-- [x] Digital Growth plan: action button matches the other primary buttons in visible size
-- [x] Google intro search: match the compact results window width from the very first frame (Hair Salon in Belval)
-- [x] One look everywhere: positive dry image, no prominent pipe, softer scene; preserve banners and photographing guests
-- [x] Nadia results: smaller panels and title, natural proportions, no arm tattoos, clients visible at salon tables
-- [x] Nadia final: naturally proportioned at centre-right, laptop centred in front of her with a crisp, undistorted website
+- [x] Problem backdrop: move building upward by roughly half its visible height, reveal right coloured cubes, extend bottom without changing scene.
+- [x] Player confirmation: soft green glow on card border and Player badge, no glow on business type.
+- [x] Player keyboard follow-up: arrows visibly select player cards, verify after mouse interaction.
+- [x] Google: faster typing and earlier results for every character.
+- [x] Final slide: brighter animated deliverable badges with green circular checks for every character.
+- [x] Opening shot sky: remove visible horizontal edge in supplied footage; keep all later shots, soundtrack and final stop unchanged.
+- [x] Audio: uploaded video soundtrack on title only; no music elsewhere, quiet sparse birds and existing action sounds, all obey mute.
+- [x] Replace title flight with uploaded Belval_GTA.mp4; slow into its own final frame, retain blur and replay, verify playback.
+- [x] Keyboard: arrow-key focus, Enter activation, visible selection, and keyboard-only journey verification.
+
+## Waiting on external connection
+- [ ] Update the separate KaterinaKass/GTA-BELVAL copy when a GitHub write connection is available; this is distinct from saving the project repository.

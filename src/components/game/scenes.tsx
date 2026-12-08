@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { ArrowRight, Check, DoorOpen, Search } from "lucide-react";
+import { ArrowRight, Check, DoorOpen, RotateCcw, Search, Share2 } from "lucide-react";
 import { asset } from "@/lib/game/assets";
 import {
   cityProblems,
@@ -15,7 +15,7 @@ import {
   type CrewId,
   type Scenario,
 } from "@/lib/game/scenarios";
-import { playCue } from "@/lib/game/sound";
+import { playCrewCue, playCue, playResultsCue, preloadPenSound } from "@/lib/game/sound";
 import { cn } from "@/lib/utils";
 import { ActionButton, Backdrop, CountUp, DialogueBox, Kicker, Panel, Scene, Title } from "./ui";
 
@@ -32,12 +32,85 @@ function StageKicker({ n, note }: { n: number; note?: string }) {
   );
 }
 
-export function TitleScene({ onStart }: { onStart: () => void }) {
+export function TitleScene({ onStart, soundOn = false }: { onStart: () => void; soundOn?: boolean }) {
+  const [shareStatus, setShareStatus] = useState<"shared" | "copied" | null>(null);
+  const introVideo = useRef<HTMLVideoElement>(null);
+  const [introBlocked, setIntroBlocked] = useState(false);
+  const [introAtRest, setIntroAtRest] = useState(false);
+
+  const replayIntro = () => {
+    const video = introVideo.current;
+    if (!video) return;
+    video.muted = !soundOn;
+    video.defaultMuted = !soundOn;
+    video.playsInline = true;
+    video.currentTime = 0;
+    setIntroBlocked(false);
+    setIntroAtRest(false);
+    void video.play().catch(() => setIntroBlocked(true));
+  };
+
+  useEffect(() => {
+    const video = introVideo.current;
+    if (!video) return;
+    // Restart after hydration so the flight cannot finish before the game is interactive.
+    video.muted = !soundOn;
+    video.defaultMuted = !soundOn;
+    video.playsInline = true;
+    video.currentTime = 0;
+    void video.play().catch(() => setIntroBlocked(true));
+  }, []);
+
+  const copyPresentationLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = window.location.href;
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+    }
+    setShareStatus("copied");
+  };
+
+  const sharePresentation = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Belval Digital — Interactive Presentation",
+          text: "Step into Belval Digital and play through your own digital growth story.",
+          url: window.location.href,
+        });
+        setShareStatus("shared");
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    await copyPresentationLink();
+  };
+
   return (
     <>
-      <Backdrop src={asset("title-belval")} priority />
+      <Backdrop
+        videoRef={introVideo}
+        src={asset("title-video-poster")}
+        video={asset("title-belval-drone")}
+        videoMuted={!soundOn}
+        videoLoop={false}
+        videoAtRest={introAtRest}
+        onVideoEnded={() => setIntroAtRest(true)}
+        intro={false}
+        priority
+      />
       <Scene>
-        <Kicker className="self-start rounded-sm bg-scrim/85 px-3 py-1.5 text-base text-foreground">Belval · Luxembourg</Kicker>
+        <Kicker className="self-start rounded-sm bg-scrim/85 px-2.5 py-1 text-xs text-foreground">
+          GTA Belval · <span className="tracking-normal">VII</span> Edition
+        </Kicker>
         <Title className="mt-3 text-7xl sm:text-9xl">
           Belval <span className="text-brand-gradient">Digital</span>
         </Title>
@@ -48,8 +121,25 @@ export function TitleScene({ onStart }: { onStart: () => void }) {
           <ActionButton onClick={onStart}>
             Press start <ArrowRight className="size-5" />
           </ActionButton>
-          <span className="hud-label text-muted-foreground">Five steps · three minutes</span>
+          <ActionButton variant="ghost" onClick={sharePresentation}>
+            Share the game <Share2 className="size-5" />
+          </ActionButton>
+          <span className="hud-label text-muted-foreground" aria-live="polite">
+            {shareStatus === "shared" ? "Game shared" : shareStatus === "copied" ? "Link copied" : "Five steps · three minutes"}
+          </span>
         </div>
+        <button
+          type="button"
+          onClick={replayIntro}
+          className="mt-4 inline-flex self-start items-center gap-2 text-sm text-foreground cursor-pointer transition-colors hover:text-primary"
+        >
+          <RotateCcw className="size-4" /> Replay intro
+        </button>
+        {introBlocked && (
+          <p role="status" className="mt-2 text-sm text-foreground">
+            Press Replay intro to start the flight.
+          </p>
+        )}
       </Scene>
     </>
   );
@@ -58,7 +148,7 @@ export function TitleScene({ onStart }: { onStart: () => void }) {
 export function ProblemScene({ onNext }: { onNext: () => void }) {
   return (
     <>
-      <Backdrop src={asset("belval-dusk")} />
+      <Backdrop src={asset("belval-dusk")} soften drift={false} />
       <Scene>
         <Kicker>The problem</Kicker>
         <Title className="mt-2">
@@ -93,9 +183,14 @@ export function SelectScene({
   onSelect: (id: CharacterId) => void;
   onNext: () => void;
 }) {
+  const [confirmed, setConfirmed] = useState(false);
+  const confirmTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (confirmTimer.current !== null) window.clearTimeout(confirmTimer.current);
+  }, []);
   return (
     <>
-      <Backdrop src={asset("title-belval")} tone="full" />
+      <Backdrop src={asset("title-belval")} tone="full" drift={false} intro={false} />
       <Scene>
         <Kicker>You are the client</Kicker>
         <Title className="mt-2">Choose who you play</Title>
@@ -110,11 +205,13 @@ export function SelectScene({
               <button
                 key={s.id}
                 type="button"
+                data-player-card
                 onClick={() => onSelect(s.id)}
+                disabled={confirmed}
                 aria-pressed={active}
                 className={cn(
                   "group relative aspect-[2/3] cursor-pointer lg:aspect-[4/5] overflow-hidden rounded-lg border-2 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
-                  active ? "border-primary shadow-glow" : "border-border",
+                  active ? confirmed ? "border-success player-confirm-glow" : "border-primary shadow-glow" : "border-border",
                   selected && !active && "opacity-85",
                 )}
               >
@@ -127,7 +224,7 @@ export function SelectScene({
                 <div
                   role="img"
                   aria-label={`${s.name}, ${s.type.toLowerCase()}`}
-                  className="select-portrait relative size-full bg-scrim transition-transform duration-700 group-hover:scale-105"
+                  className="select-portrait relative size-full bg-scrim"
                   style={
                     {
                       backgroundImage: `url(${s.images.portrait})`,
@@ -137,11 +234,11 @@ export function SelectScene({
                   }
                 />
                 <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-scrim to-transparent p-3 pt-12">
-                  <span className="hud-label block text-primary">{s.type}</span>
+                  <span className={cn("hud-label block transition-colors", active && confirmed ? "text-success" : "text-primary")}>{s.type}</span>
                   <span className="block font-display text-2xl leading-none font-black uppercase">{s.name}</span>
                 </span>
                 {active ? (
-                  <span className="hud-label absolute top-2 left-2 rounded-sm bg-primary px-2 py-1 text-primary-foreground">
+                  <span className={cn("hud-label absolute top-2 left-2 rounded-sm px-2 py-1 text-primary-foreground transition-colors", confirmed ? "bg-success player-badge-glow" : "bg-primary")}>
                     Player 1
                   </span>
                 ) : null}
@@ -149,7 +246,11 @@ export function SelectScene({
             );
           })}
         </div>
-        <ActionButton className="mt-6 self-start" disabled={!selected} onClick={onNext}>
+        <ActionButton className="mt-6 self-start" disabled={!selected || confirmed} onClick={() => {
+          if (!selected || confirmed) return;
+          setConfirmed(true);
+          confirmTimer.current = window.setTimeout(onNext, 500);
+        }}>
           Start <ArrowRight className="size-5" />
         </ActionButton>
       </Scene>
@@ -274,9 +375,17 @@ export function StreetScene({ scenario: s, onNext }: SceneProps) {
   );
 }
 
-export function CrewScene({ scenario: s, onNext }: SceneProps) {
+export function CrewScene({ scenario: s, onNext, soundOn = true }: SceneProps & { soundOn?: boolean }) {
   const [met, setMet] = useState<CrewId[]>([]);
   const [active, setActive] = useState<CrewId | null>(null);
+  const crewSounds = useRef(new Map<CrewId, () => void>());
+  useEffect(() => {
+    const sounds = crewSounds.current;
+    return () => {
+      for (const stop of sounds.values()) stop();
+      sounds.clear();
+    };
+  }, []);
   return (
     <>
       <Backdrop src={asset("office-interior")} />
@@ -292,9 +401,12 @@ export function CrewScene({ scenario: s, onNext }: SceneProps) {
               key={c.id}
               type="button"
               onClick={() => {
-                playCue("click");
+                playCue("crew");
                 // Tapping a ticked person unticks them; ticking again replays their clip once.
                 const ticked = met.includes(c.id);
+                crewSounds.current.get(c.id)?.();
+                crewSounds.current.delete(c.id);
+                if (!ticked) crewSounds.current.set(c.id, playCrewCue(c.id));
                 setActive(ticked ? (active === c.id ? null : active) : c.id);
                 setMet((m) => (ticked ? m.filter((id) => id !== c.id) : [...m, c.id]));
               }}
@@ -311,7 +423,7 @@ export function CrewScene({ scenario: s, onNext }: SceneProps) {
                   src={c.motion}
                   poster={c.photo}
                   autoPlay
-                  muted
+                  muted={c.id !== "ekaterina" || !soundOn}
                   playsInline
                   preload="auto"
                   aria-hidden="true"
@@ -371,7 +483,7 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
   const allTold = told.length >= s.problems.length;
   return (
     <>
-      <Backdrop src={manager.photo} video={manager.motion} focus="right" tone="soft" />
+      <Backdrop src={manager.photo} video={manager.motion} focus="right" tone="soft" intro={false} />
       <Scene>
         {/* Left: what she says. Right stays free, so the player sees her across the desk. */}
         <div>
@@ -400,7 +512,7 @@ export function TalkScene({ scenario: s, onNext }: SceneProps) {
                   aria-pressed={done}
                   onClick={() => {
                     if (done) return;
-                    playCue("click");
+                    playCue("need");
                     setTold((t) => [...t, i]);
                   }}
                   className={cn(
@@ -446,12 +558,12 @@ export function ProposalScene({ scenario: s, onNext }: SceneProps) {
   return (
     <>
       <Backdrop src={asset("belval-lamp")} tone="dim" />
-      <Scene>
+      <Scene className="justify-start">
         <Kicker>Step 2 of 5 · Your plan, {s.firstName}</Kicker>
         <h1 className="text-poster mt-1 font-display text-4xl leading-none font-black uppercase sm:text-6xl">
           {s.packageName} <span className="text-brand-gradient">+ {s.packageAddOn}</span>
         </h1>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {s.services.map((sv) => (
             <li
               key={sv.title}
@@ -463,8 +575,7 @@ export function ProposalScene({ scenario: s, onNext }: SceneProps) {
                 alt=""
                 width={496}
                 height={498}
-                loading="lazy"
-                className="size-24 rounded-md object-cover sm:size-36"
+                className="size-28 rounded-md object-cover sm:size-40"
               />
               <div className="min-w-0">
                 <p className="text-lg leading-tight font-bold sm:text-xl">{sv.title}</p>
@@ -474,7 +585,7 @@ export function ProposalScene({ scenario: s, onNext }: SceneProps) {
           ))}
         </ul>
         {/* Button first, in the same left corner as on every other slide; the price follows it. */}
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
           <ActionButton className="min-h-14 shrink-0 px-7" onClick={onNext}>
             Review the contract <ArrowRight className="size-5" />
           </ActionButton>
@@ -494,6 +605,7 @@ export function ProposalScene({ scenario: s, onNext }: SceneProps) {
 
 export function ContractScene({ scenario: s, onNext }: SceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => { void preloadPenSound(); }, []);
   const drawing = useRef(false);
   const [signed, setSigned] = useState(false);
 
@@ -524,6 +636,7 @@ export function ContractScene({ scenario: s, onNext }: SceneProps) {
     k.c.clearRect(0, 0, k.el.width, k.el.height);
     k.c.font = "italic 44px 'Snell Roundhand', 'Brush Script MT', cursive";
     k.c.fillText(s.name, 24, 78);
+    playCue("sign");
     setSigned(true);
   };
 
@@ -568,6 +681,7 @@ export function ContractScene({ scenario: s, onNext }: SceneProps) {
               const p = point(e);
               k.c.lineTo(p.x, p.y);
               k.c.stroke();
+              playCue("pen");
               setSigned(true);
             }}
             onPointerUp={() => {
@@ -625,7 +739,7 @@ function TaskList({ tasks, onAllDone }: { tasks: string[]; onAllDone: (done: boo
               type="button"
               aria-pressed={ok}
               onClick={() => {
-                playCue("click");
+                playCue("task");
                 setDone((d) => (d.includes(i) ? d : [...d, i]));
               }}
               className={cn(
@@ -687,22 +801,22 @@ export function MissionGoogle({ scenario: s, onNext }: SceneProps) {
       return;
     }
     const timers: number[] = [];
-    const start = 900;
-    const perChar = 75;
+    const start = 200;
+    const perChar = 24;
     for (let i = 1; i <= query.length; i++) timers.push(window.setTimeout(() => setTyped(i), start + i * perChar));
     const end = start + query.length * perChar;
     timers.push(
       window.setTimeout(() => {
         setPressed(true);
         playCue("click");
-      }, end + 500),
+      }, end + 120),
     );
-    timers.push(window.setTimeout(() => setSearched(true), end + 950));
+    timers.push(window.setTimeout(() => setSearched(true), end + 300));
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [query]);
   return (
     <>
-      <Backdrop src={asset("google-search")} tone="left" />
+      <Backdrop src={asset("google-search")} tone="left" scale={1.2} focus="right" drift={false} />
       <Scene>
         <MissionHead
           stage={4}
@@ -799,6 +913,10 @@ export function MissionCity({ scenario: s, onNext }: SceneProps) {
 
 export function MissionResults({ scenario: s, onNext }: SceneProps) {
   const [launched, setLaunched] = useState(false);
+  useEffect(() => {
+    if (launched) return playResultsCue();
+    return undefined;
+  }, [launched]);
   const compact = s.id === "sophie" || s.id === "nadia";
   return (
     <>
@@ -836,7 +954,6 @@ export function MissionResults({ scenario: s, onNext }: SceneProps) {
           <ActionButton
             className="mt-5 self-start"
             onClick={() => {
-              playCue("success");
               setLaunched(true);
             }}
           >
@@ -851,7 +968,7 @@ export function MissionResults({ scenario: s, onNext }: SceneProps) {
 export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; onReplay: () => void }) {
   return (
     <>
-      <Backdrop src={s.images.complete} focus={s.id === "sophie" ? "right-soft" : "right"} tone="left" drift={s.id !== "sophie" && s.id !== "nadia"} />
+      <Backdrop src={s.images.complete} focus="right" tone="left" scale={s.id === "sophie" ? 1.15 : 1} drift={s.id !== "sophie" && s.id !== "nadia"} />
       <Scene>
         <Kicker>Mission passed · all five steps done</Kicker>
         <Title className="mt-2">
@@ -876,12 +993,13 @@ export function CompleteScene({ scenario: s, onReplay }: { scenario: Scenario; o
         </Panel>
         {/* Four per row, so every character's tags fill two tidy rows. */}
         <ul className="mt-4 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4">
-          {s.badges.map((b) => (
+          {s.badges.map((b, i) => (
             <li
               key={b}
-              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md border border-success bg-scrim/75 px-3 py-2 text-sm leading-tight font-bold backdrop-blur-md"
+              className="deliverable-reveal grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md border-2 border-success bg-scrim/95 px-3 py-3 text-base leading-tight font-bold text-foreground"
+              style={{ animationDelay: `${i * 90}ms` }}
             >
-              <Check className="size-4 text-success" /> {b}
+              <span className="flex size-7 items-center justify-center rounded-full border-2 border-success bg-success text-primary-foreground shadow-deliverable"><Check className="size-4" /></span> {b}
             </li>
           ))}
         </ul>

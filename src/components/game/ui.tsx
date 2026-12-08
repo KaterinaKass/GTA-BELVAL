@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -7,7 +7,7 @@ const actionVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-action text-action-foreground shadow-action hover:bg-action/90",
+        primary: "bg-action text-action-foreground shadow-action enabled:hover:bg-paper enabled:hover:text-paper-foreground",
         ghost: "border-2 border-border bg-scrim/85 text-secondary-foreground hover:border-primary",
       },
     },
@@ -39,8 +39,7 @@ export function CountUp({ from, to, active }: { from: number; to: number; active
     let frame = 0;
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / 1600);
-      const eased = 1 - (1 - progress) ** 3;
-      setValue(Math.round(from + (to - from) * eased));
+      setValue(Math.round(from + (to - from) * progress));
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -89,10 +88,23 @@ export function Backdrop({
   intro = true,
   drift = true,
   video,
+  videoLoop = true,
+  videoMuted = true,
+  videoRef,
+  soften = false,
+  videoAtRest = false,
+  onVideoEnded,
 }: {
   src: string;
-  /** Optional looping clip shown instead of the still; `src` stays as its poster. */
+  /** Optional clip shown instead of the still; `src` stays as its poster. */
   video?: string;
+  /** Disable looping for an intro that should rest on its final frame. */
+  videoLoop?: boolean;
+  videoMuted?: boolean;
+  videoRef?: Ref<HTMLVideoElement>;
+  soften?: boolean;
+  videoAtRest?: boolean;
+  onVideoEnded?: () => void;
   priority?: boolean;
   scale?: number;
   intro?: boolean;
@@ -108,19 +120,23 @@ export function Backdrop({
           "size-full transition-transform duration-[1400ms] ease-out",
           intro && "backdrop-in",
         )}
-        style={{ transform: `scale(${scale})` }}
+        style={{ transform: `scale(${scale})`, transformOrigin: focus === "right" ? "right center" : "center" }}
       >
         {video ? (
           <video
+            ref={videoRef}
             src={video}
             poster={src}
             autoPlay
-            loop
-            muted
+            loop={videoLoop}
+            muted={videoMuted}
             playsInline
             preload="auto"
+            onEnded={onVideoEnded}
             className={cn(
               "size-full object-cover",
+              "intro-film",
+              videoAtRest && "intro-film-rest",
               focus === "top" && "object-top",
               focus === "right" && "object-right",
               focus === "right-soft" && "object-[80%_50%]",
@@ -137,6 +153,7 @@ export function Backdrop({
             className={cn(
               "size-full object-cover",
               drift && "camera-drift",
+              soften && "scene-soft-focus scale-105",
               focus === "top" && "object-top",
               focus === "right" && "object-right",
               focus === "right-soft" && "object-[80%_50%]",

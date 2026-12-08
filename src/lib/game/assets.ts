@@ -1,7 +1,7 @@
 // Pointers to the original presentation images, hosted as assets.
 import a0 from "@/assets/belval-base.webp.asset.json";
 import a1 from "@/assets/belval-digital-logo.png.asset.json";
-import a2 from "@/assets/belval-dusk.webp.asset.json";
+import a2 from "@/assets/belval-problem-raised.webp.asset.json";
 import a3 from "@/assets/belval-gold.webp.asset.json";
 import a4 from "@/assets/lea-final-v2.webp.asset.json";
 import a5 from "@/assets/lea-m1-website.webp.asset.json";
@@ -20,7 +20,7 @@ import a17 from "@/assets/marco-final.webp.asset.json";
 import a18 from "@/assets/marco-m1-website.webp.asset.json";
 import a19 from "@/assets/marco-m2-google.webp.asset.json";
 import a20 from "@/assets/marco-m3-results.webp.asset.json";
-import a21 from "@/assets/marco-m4-city.webp.asset.json";
+import a21 from "@/assets/marco-city-cozy-dark.webp.asset.json";
 import a22 from "@/assets/marco-portrait-v4.webp.asset.json";
 import a23 from "@/assets/marco-problem.webp.asset.json";
 import a24 from "@/assets/marco-svc1.webp.asset.json";
@@ -44,7 +44,7 @@ import a41 from "@/assets/nadia-svc5.webp.asset.json";
 import a42 from "@/assets/nadia-svc6.webp.asset.json";
 import a43 from "@/assets/office-interior.webp.asset.json";
 import a44 from "@/assets/office-manager-v3.webp.asset.json";
-import mt from "@/assets/office-manager-nod.mp4.asset.json";
+import mt from "@/assets/office-manager-continuous.mp4.asset.json";
 import a45 from "@/assets/office-team.webp.asset.json";
 import a46 from "@/assets/sophie-final-v2.webp.asset.json";
 import a47 from "@/assets/sophie-m1-website.webp.asset.json";
@@ -66,7 +66,7 @@ import g1 from "@/assets/google-search.webp.asset.json";
 import vjeanpaul from "@/assets/team-jean-paul-motion.mp4.asset.json";
 import vdenis from "@/assets/team-denis-motion.mp4.asset.json";
 import vanastasia from "@/assets/team-anastasia-motion.mp4.asset.json";
-import v61 from "@/assets/team-ekaterina-motion-v2.mp4.asset.json";
+import v61 from "@/assets/team-ekaterina-synced.mp4.asset.json";
 import a62 from "@/assets/team-jean-paul.webp.asset.json";
 import a63 from "@/assets/technoport.webp.asset.json";
 import a64 from "@/assets/title-belval.webp.asset.json";
@@ -78,11 +78,13 @@ import w0 from "@/assets/sophie-approach-walk.mp4.asset.json";
 import w1 from "@/assets/marco-approach-walk.mp4.asset.json";
 import w2 from "@/assets/lea-approach-walk.mp4.asset.json";
 import w3 from "@/assets/nadia-approach-walk.mp4.asset.json";
+import titleDrone from "@/assets/belval-title-sky.mp4.asset.json";
+import titlePoster from "@/assets/belval-title-sky-poster.webp.asset.json";
 
 import lamp from "@/assets/belval-lamp.webp.asset.json";
 import arr0 from "@/assets/sophie-arrival.webp.asset.json";
 import arr1 from "@/assets/marco-arrival.webp.asset.json";
-import arr2 from "@/assets/lea-arrival-v2.webp.asset.json";
+import arr2 from "@/assets/lea-arrival-v3.webp.asset.json";
 import arr3 from "@/assets/nadia-arrival-v2.webp.asset.json";
 const urls = {
   "belval-base": a0.url,
@@ -156,6 +158,8 @@ const urls = {
   "team-jean-paul": a62.url,
   "technoport": a63.url,
   "title-belval": a64.url,
+  "title-belval-drone": titleDrone.url,
+  "title-video-poster": titlePoster.url,
   "sophie-approach": a65.url,
   "marco-approach": a66.url,
   "lea-approach": a67.url,

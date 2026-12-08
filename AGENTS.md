@@ -30,6 +30,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Game structure
+- Keyboard navigation lives in `useGameKeyboard.ts`: arrows focus enabled visible controls and select marked player cards, Enter keeps native activation, and keyboard-led scene changes focus the first scene action. Why: visibly changing players without bypassing scene requirements or browser user gestures.
+- Keep the player picker keyed by step only; other scene keys may include the character. Why: choosing another player must preserve focus and not replay the picker entrance.
+- ArrowDown from a player card focuses the enabled Start action; horizontal arrows select players. Why: confirm a choice without traversing and selecting every remaining card.
 - Scenario content (characters, packages, budgets, services, example goals) lives only in `src/lib/game/scenarios.ts`; scenes read it and never hard-code per-character copy. Why: the four presentations are the source of truth.
 - Images are asset pointers in `src/assets`, resolved through `src/lib/game/assets.ts`. Why: one typed lookup, no binaries in the repo.
 - The mission order is the `steps` array in `src/components/game/Game.tsx`; scenes are in `scenes.tsx`, shared pieces in `ui.tsx`.
@@ -42,3 +45,12 @@ use the editor.
 
 - Results use the shared `CountUp` in `ui.tsx`, starting only after Six months later; final values stay in scenarios and reduced-motion skips the animation. Why: consistent gradual growth across all four clients.
 - Walking interlude posters must be extracted from the corresponding encoded clip’s first frame, not the generation reference. Why: the reference may use a different crop, causing a visible jump on playback.
+- The title drone intro explicitly starts muted after hydration; Replay intro seeks the same video to zero and calls play synchronously in the click handler, without a backdrop entrance effect. Why: playback must begin when the game is ready and retain the browser's user gesture for replay.
+- Crew selection plays one role-specific cue per tick; all cues obey the shared sound toggle and stop on untick or scene exit. Ekaterina uses the uploaded audio muxed into the colour-aligned video, whose muted prop follows Game sound. Why: preserve her original sound without separate-loading delay.
+- The manager loop is trimmed to active motion with a short end-to-start blend, and has no backdrop entrance blur. Why: avoid long resting sections on every repeat.
+- Encode all served video as H.264 yuv420p with faststart, never yuv444p. Why: the drone's 4:4:4 encode failed on browsers that only decode 4:2:0.
+- The drone slows into its own last frame rather than crossfading to a different still; only after ended does a gentle blur appear, cleared on replay. Why: natural stop without a crop jump.
+- Player confirmation changes colours in-place for a short fixed interval, with no portrait transform, and cancels its timer on unmount. Why: clear Start feedback without a visual jerk or a delayed navigation after Back.
+- Keep the Game sound state synchronized with the shared sound engine; all interface, crew, pen and count-up cues use that engine. Why: the global mute must apply across every flow.
+
+- Title music is embedded in its uploaded video and follows Game sound; `setSoundScene` enables sparse quiet synthesized bird chirps only off-title, with timers cancelled on mute/title/unmount. Pen strokes keep their decoded recording. Why: peaceful non-title scenes without competing music or sound leaking across scenes.

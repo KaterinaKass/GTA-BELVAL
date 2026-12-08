@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Maximize2, Minimize2, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { getScenario, howItWorks, type CharacterId } from "@/lib/game/scenarios";
-import { playCue, setSoundEnabled } from "@/lib/game/sound";
+import { playCue, setSoundEnabled, setSoundScene } from "@/lib/game/sound";
+import { useGameKeyboard } from "./useGameKeyboard";
 import {
   ApproachScene,
   CompleteScene,
@@ -87,6 +88,14 @@ export function Game() {
   const [sound, setSound] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const slideRef = useRef<HTMLDivElement>(null);
+  useGameKeyboard(slideRef, step);
+
+  useEffect(() => {
+    setSoundScene(step === "title" ? "title" : "walk");
+    setSoundEnabled(sound);
+  }, [sound, step]);
+
+  useEffect(() => () => setSoundEnabled(false), []);
 
   useEffect(() => {
     const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -104,6 +113,13 @@ export function Game() {
     const on = !sound;
     setSound(on);
     setSoundEnabled(on);
+    if (step === "title") {
+      const video = slideRef.current?.querySelector("video");
+      if (video) {
+        video.muted = !on;
+        if (on && !video.ended) void video.play().catch(() => {});
+      }
+    }
   };
 
   const toggleFullscreen = async () => {
@@ -131,14 +147,14 @@ export function Game() {
   const stage = stageOf[step];
 
   let scene;
-  if (step === "title") scene = <TitleScene onStart={start} />;
+  if (step === "title") scene = <TitleScene onStart={start} soundOn={sound} />;
   else if (step === "problem") scene = <ProblemScene onNext={() => go("select")} />;
   else if (step === "select" || !scenario)
     scene = (
       <SelectScene
         selected={characterId}
         onSelect={(id) => {
-          playCue("click");
+          if (id !== characterId) playCue("select");
           setCharacterId(id);
         }}
         onNext={() => go("profile")}
@@ -150,7 +166,7 @@ export function Game() {
   else if (step === "talk") scene = <TalkScene scenario={scenario} onNext={() => go("proposal")} />;
   else if (step === "proposal") scene = <ProposalScene scenario={scenario} onNext={() => go("contract")} />;
   else if (step === "contract") scene = <ContractScene scenario={scenario} onNext={() => go("crew")} />;
-  else if (step === "crew") scene = <CrewScene scenario={scenario} onNext={() => go("m1")} />;
+  else if (step === "crew") scene = <CrewScene scenario={scenario} onNext={() => go("m1")} soundOn={sound} />;
   else if (step === "m1") scene = <MissionWebsite scenario={scenario} onNext={() => go("m2")} />;
   else if (step === "m2") scene = <MissionGoogle scenario={scenario} onNext={() => go("m4")} />;
   else if (step === "m4") scene = <MissionCity scenario={scenario} onNext={() => go("m3")} />;
@@ -161,7 +177,7 @@ export function Game() {
     <div className="flex h-dvh w-full items-center justify-center overflow-hidden bg-scrim text-foreground">
       {/* Desktop: a 16:10 slide. The five steps and controls sit on the scene picture. */}
       <div ref={slideRef} className="slide-frame relative isolate bg-scrim">
-        <main key={`${step}-${characterId ?? "none"}`} className="absolute inset-0 z-10">
+        <main key={step === "select" ? step : `${step}-${characterId ?? "none"}`} className="absolute inset-0 z-10">
           {scene}
         </main>
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
