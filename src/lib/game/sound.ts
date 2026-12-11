@@ -130,33 +130,18 @@ export function playCrewCue(id: CrewId): () => void {
   bus.gain.value = 0.45;
   bus.connect(master);
   const notes = id === "denis" ? [880, 1046, 1320] : [659, 880, 1318];
-  if (id === "jean-paul") {
-    // Two short filtered-noise bursts: a camera shutter, not a voice.
-    const buffer = c.createBuffer(1, Math.ceil(c.sampleRate * 0.16), c.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.018));
-    for (const delay of [0, 0.13]) {
-      const source = c.createBufferSource();
-      const gain = c.createGain();
-      gain.gain.value = 0.2;
-      source.buffer = buffer;
-      source.connect(gain).connect(bus);
-      source.start(c.currentTime + delay);
-    }
-  } else {
-    notes.forEach((freq, i) => {
-      const oscillator = c.createOscillator();
-      const gain = c.createGain();
-      const t = c.currentTime + i * (id === "denis" ? 0.075 : 0.13);
-      oscillator.type = id === "denis" ? "square" : "sine";
-      oscillator.frequency.value = freq;
-      gain.gain.setValueAtTime(0.035, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-      oscillator.connect(gain).connect(bus);
-      oscillator.start(t);
-      oscillator.stop(t + 0.3);
-    });
-  }
+  notes.forEach((freq, i) => {
+    const oscillator = c.createOscillator();
+    const gain = c.createGain();
+    const t = c.currentTime + i * (id === "denis" ? 0.075 : 0.13);
+    oscillator.type = id === "denis" ? "square" : "sine";
+    oscillator.frequency.value = freq;
+    gain.gain.setValueAtTime(0.035, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    oscillator.connect(gain).connect(bus);
+    oscillator.start(t);
+    oscillator.stop(t + 0.3);
+  });
   const cleanup = window.setTimeout(() => bus.disconnect(), 1000);
   return () => {
     window.clearTimeout(cleanup);

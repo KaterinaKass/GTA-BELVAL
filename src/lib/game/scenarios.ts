@@ -2,7 +2,7 @@
 // Packages, services, budgets and example goals must stay as written in the decks.
 import { asset, type AssetKey } from "./assets";
 
-export type CrewId = "ekaterina" | "jean-paul" | "denis" | "anastasia";
+export type CrewId = "ekaterina" | "anabelle" | "denis" | "anastasia";
 export type CharacterId = "sophie" | "marco" | "lea" | "nadia";
 
 /** Desktop framing on the character-select slide only; all other photos keep their original crop. */
@@ -41,12 +41,11 @@ export const crew: CrewMember[] = [
     motion: asset("team-ekaterina-motion"),
   },
   {
-    id: "jean-paul",
-    name: "Jean-Paul",
-    role: "Photographer",
-    about: "Portraits, places and products. 30+ years, his own studio in Luxembourg.",
-    photo: asset("team-jean-paul"),
-    motion: asset("team-jean-paul-motion"),
+    id: "anabelle",
+    name: "Anabelle",
+    role: "Business Development Manager",
+    about: "Your one contact. Plans the project with you and books our partner photographers and studios.",
+    photo: asset("team-anabelle"),
   },
   {
     id: "denis",
@@ -69,7 +68,7 @@ export const crew: CrewMember[] = [
 // The manager is a separate person from the four crew members.
 export const manager = {
   name: "Anabelle",
-  role: "Account manager",
+  role: "Business Development Manager",
   photo: asset("office-manager"),
   // Looping clip of her chatting across the desk; the photo is its poster.
   motion: asset("office-manager-talk"),
@@ -185,7 +184,7 @@ export const scenarios: Scenario[] = [
         full: "I want fresh photos of myself and my practice, and a new logo.",
         solved: "New portrait and practice photos, new logo and brand book",
         reply:
-          "Jean-Paul shoots your portrait and your practice. Ekaterina creates the logo, identity and brand book.",
+          "Anabelle books a partner photographer for your portrait and your practice. Ekaterina creates the logo, identity and brand book.",
       },
     ],
     quote: "I just want someone who does it well, for a fair price. 🙏",
@@ -197,7 +196,7 @@ export const scenarios: Scenario[] = [
       ["Domain, hosting, data protection", "Denis"],
       ["SEO and Google Ads", "Anastasia"],
       ["Instagram page", "Anastasia"],
-      ["Portrait and practice photos", "Jean-Paul"],
+      ["Portrait and practice photos", "Anabelle"],
     ]),
     website: {
       text: "Ekaterina opens a laptop. A calm, clear site takes shape: services, prices, online booking.",
@@ -285,7 +284,7 @@ export const scenarios: Scenario[] = [
         short: "My Instagram is random phone photos.",
         full: "My Instagram is random phone photos.",
         solved: "Professional food photos and short videos",
-        reply: "Jean-Paul comes in for a food photoshoot: photos and short videos of your coffee.",
+        reply: "Anabelle books a partner photographer for a food shoot: photos and short videos of your coffee.",
       },
     ],
     quote: "My coffee is the best in Belval. Nobody knows it yet. 🥲",
@@ -297,7 +296,7 @@ export const scenarios: Scenario[] = [
       ["Domain, hosting, data protection", "Denis"],
       ["Google Maps and local SEO", "Anastasia"],
       ["Instagram and Meta ads", "Anastasia"],
-      ["Food photos and short videos", "Jean-Paul"],
+      ["Food photos and short videos", "Anabelle"],
     ]),
     website: {
       text: "Ekaterina opens a laptop. A warm site takes shape: menu, opening hours, map, photos.",
@@ -478,7 +477,7 @@ export const scenarios: Scenario[] = [
         short: "No good photos of the team.",
         full: "I have no good photos of the team and their work.",
         solved: "Team photos and short videos from a studio photoshoot",
-        reply: "Jean-Paul comes for a studio photoshoot: team photos and short videos.",
+        reply: "Anabelle books a partner studio for your team: photos and short videos.",
       },
     ],
     quote: "I want clients to book me at 2 a.m., not call me at 2 p.m. 😭",
@@ -490,7 +489,7 @@ export const scenarios: Scenario[] = [
       ["Booking system, domain, hosting", "Denis"],
       ["Instagram, Meta and TikTok ads", "Anastasia"],
       ["Google Maps and local SEO", "Anastasia"],
-      ["Team photos and short videos", "Jean-Paul"],
+      ["Team photos and short videos", "Anabelle"],
     ]),
     website: {
       text: "Ekaterina opens a laptop. An elegant site takes shape: services, prices, booking in two taps.",

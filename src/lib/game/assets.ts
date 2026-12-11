@@ -63,11 +63,10 @@ import a59 from "@/assets/team-anastasia.webp.asset.json";
 import a60 from "@/assets/team-denis.webp.asset.json";
 import a61 from "@/assets/team-ekaterina.webp.asset.json";
 import g1 from "@/assets/google-search.webp.asset.json";
-import vjeanpaul from "@/assets/team-jean-paul-motion.mp4.asset.json";
 import vdenis from "@/assets/team-denis-motion.mp4.asset.json";
 import vanastasia from "@/assets/team-anastasia-motion.mp4.asset.json";
 import v61 from "@/assets/team-ekaterina-synced.mp4.asset.json";
-import a62 from "@/assets/team-jean-paul.webp.asset.json";
+import teamAnabelleUrl from "@/assets/team-anabelle.webp?url";
 import a63 from "@/assets/technoport.webp.asset.json";
 import a64 from "@/assets/title-belval.webp.asset.json";
 import a65 from "@/assets/sophie-walk-poster.webp.asset.json";
@@ -78,7 +77,8 @@ import w0 from "@/assets/sophie-approach-walk.mp4.asset.json";
 import w1 from "@/assets/marco-approach-walk.mp4.asset.json";
 import w2 from "@/assets/lea-approach-walk.mp4.asset.json";
 import w3 from "@/assets/nadia-approach-walk.mp4.asset.json";
-import titleDrone from "@/assets/belval-intro-gentle-fade.mp4.asset.json";
+import titleDroneUrl from "@/assets/belval-intro-music.mp4?url";
+const titleDrone = { url: titleDroneUrl };
 import titlePoster from "@/assets/belval-intro-warm-poster.webp.asset.json";
 
 import lamp from "@/assets/belval-lamp.webp.asset.json";
@@ -151,11 +151,10 @@ const urls = {
   "team-denis": a60.url,
   "team-ekaterina": a61.url,
   "team-ekaterina-motion": v61.url,
-  "team-jean-paul-motion": vjeanpaul.url,
   "team-denis-motion": vdenis.url,
   "team-anastasia-motion": vanastasia.url,
   "google-search": g1.url,
-  "team-jean-paul": a62.url,
+  "team-anabelle": teamAnabelleUrl,
   "technoport": a63.url,
   "title-belval": a64.url,
   "title-belval-drone": titleDrone.url,

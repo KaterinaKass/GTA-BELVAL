@@ -110,7 +110,7 @@ export function TitleScene({ onStart, soundOn = false }: { onStart: () => void; 
       />
       <Scene>
         <Kicker className="self-start rounded-sm bg-scrim/85 px-2.5 py-1 text-xs text-foreground">
-          GTA Belval · <span className="tracking-normal">VII</span> Edition
+          Belval Hustle · Small business edition
         </Kicker>
         <Title className="mt-3 text-7xl sm:text-9xl">
           Belval <span className="text-brand-gradient">Digital</span>
@@ -412,7 +412,7 @@ export function CrewScene({ scenario: s, onNext, soundOn = true }: SceneProps & 
         <StageKicker n={3} note="Contract signed" />
         <Title className="mt-2">Your team gets to work</Title>
         <p className="text-legible mt-2 text-foreground">
-          Four people, and {manager.name} as your one contact. Tick each person to see what they do for you.
+          Four people. {manager.name} is your one contact. Tick each person to see what they do for you.
         </p>
         <div className="mt-5 grid grid-cols-4 gap-2 sm:gap-4">
           {crew.map((c) => (

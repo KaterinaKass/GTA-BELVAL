@@ -28,9 +28,9 @@ export function gameShareUrl(): string {
   if (window.self !== window.top) {
     try {
       const top = window.top!.location;
-      return `${top.origin}${top.pathname}#gta`;
+      return `${top.origin}${top.pathname}#play`;
     } catch {
-      return `${window.location.origin}/#gta`;
+      return `${window.location.origin}/#play`;
     }
   }
   const url = new URL(window.location.href);
