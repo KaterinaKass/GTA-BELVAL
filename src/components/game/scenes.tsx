@@ -258,18 +258,7 @@ export function SelectScene({
           Start <ArrowRight className="size-5" />
         </ActionButton>
           <p className="max-w-xl text-legible text-lg text-foreground">
-            Bakery? Plumber? Yoga studio? We work with every small business, our cast is just on a budget.{" "}
-            <a
-              href="https://www.belval-digital.lu"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                if (bookCall()) e.preventDefault();
-              }}
-              className="font-bold text-primary underline underline-offset-4 hover:text-paper"
-            >
-              Get in touch for a digital plan tailored to your industry.
-            </a>
+            Bakery? Plumber? Yoga studio? We work with every small business, our cast is just on a budget.
           </p>
         </div>
       </Scene>
