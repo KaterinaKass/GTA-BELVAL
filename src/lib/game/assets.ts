@@ -67,6 +67,7 @@ import vdenis from "@/assets/team-denis-motion.mp4.asset.json";
 import vanastasia from "@/assets/team-anastasia-motion.mp4.asset.json";
 import v61 from "@/assets/team-ekaterina-synced.mp4.asset.json";
 import teamAnabelleUrl from "@/assets/team-anabelle.webp?url";
+import teamAnabelleMotionUrl from "@/assets/team-anabelle-motion.mp4?url";
 import a63 from "@/assets/technoport.webp.asset.json";
 import a64 from "@/assets/title-belval.webp.asset.json";
 import a65 from "@/assets/sophie-walk-poster.webp.asset.json";
@@ -155,6 +156,7 @@ const urls = {
   "team-anastasia-motion": vanastasia.url,
   "google-search": g1.url,
   "team-anabelle": teamAnabelleUrl,
+  "team-anabelle-motion": teamAnabelleMotionUrl,
   "technoport": a63.url,
   "title-belval": a64.url,
   "title-belval-drone": titleDrone.url,

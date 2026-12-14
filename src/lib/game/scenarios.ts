@@ -43,9 +43,10 @@ export const crew: CrewMember[] = [
   {
     id: "anabelle",
     name: "Anabelle",
-    role: "Business Development Manager",
+    role: "Communication Manager",
     about: "Your one contact. Plans the project with you and books our partner photographers and studios.",
     photo: asset("team-anabelle"),
+    motion: asset("team-anabelle-motion"),
   },
   {
     id: "denis",
@@ -68,7 +69,7 @@ export const crew: CrewMember[] = [
 // The manager is a separate person from the four crew members.
 export const manager = {
   name: "Anabelle",
-  role: "Business Development Manager",
+  role: "Communication Manager",
   photo: asset("office-manager"),
   // Looping clip of her chatting across the desk; the photo is its poster.
   motion: asset("office-manager-talk"),
