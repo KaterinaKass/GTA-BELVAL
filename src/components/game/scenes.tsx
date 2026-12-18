@@ -386,6 +386,7 @@ export function StreetScene({ scenario: s, onNext }: SceneProps) {
 export function CrewScene({ scenario: s, onNext, soundOn = true }: SceneProps & { soundOn?: boolean }) {
   const [met, setMet] = useState<CrewId[]>([]);
   const [active, setActive] = useState<CrewId | null>(null);
+  const [hovered, setHovered] = useState<CrewId | null>(null);
   const crewSounds = useRef(new Map<CrewId, () => void>());
   useEffect(() => {
     const sounds = crewSounds.current;
@@ -416,8 +417,13 @@ export function CrewScene({ scenario: s, onNext, soundOn = true }: SceneProps & 
                 crewSounds.current.delete(c.id);
                 if (!ticked) crewSounds.current.set(c.id, playCrewCue(c.id));
                 setActive(ticked ? (active === c.id ? null : active) : c.id);
+                if (ticked) setHovered(null);
                 setMet((m) => (ticked ? m.filter((id) => id !== c.id) : [...m, c.id]));
               }}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") setHovered(c.id);
+              }}
+              onPointerLeave={() => setHovered((h) => (h === c.id ? null : h))}
               aria-pressed={met.includes(c.id)}
               className={cn(
                 "relative cursor-pointer overflow-hidden rounded-lg border-2 text-left transition-[border-color,box-shadow] duration-300 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
@@ -425,13 +431,15 @@ export function CrewScene({ scenario: s, onNext, soundOn = true }: SceneProps & 
               )}
             >
               <img src={c.photo} alt={`${c.name}, ${c.role.toLowerCase()}`} width={1032} height={1200} className="aspect-[4/5] w-full object-cover object-top lg:aspect-[6/5]" />
-              {c.motion && met.includes(c.id) ? (
-                // Mounted only while ticked: plays once and rests on its last frame.
+              {c.motion && (met.includes(c.id) || hovered === c.id) ? (
+                // Mounted while hovered (silent) or ticked: plays once and rests on its last frame.
+                // The key restarts the clip on a tick, so Ekaterina's voice starts from the beginning.
                 <video
+                  key={met.includes(c.id) ? "ticked" : "hover"}
                   src={c.motion}
                   poster={c.photo}
                   autoPlay
-                  muted={c.id !== "ekaterina" || !soundOn}
+                  muted={c.id !== "ekaterina" || !soundOn || !met.includes(c.id)}
                   playsInline
                   preload="auto"
                   aria-hidden="true"
