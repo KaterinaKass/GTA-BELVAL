@@ -3,6 +3,7 @@ import { ArrowLeft, Maximize2, Minimize2, RotateCcw, Volume2, VolumeX, X } from 
 import { getScenario, howItWorks, type CharacterId } from "@/lib/game/scenarios";
 import { playCue, setSoundEnabled, setSoundScene } from "@/lib/game/sound";
 import { useGameKeyboard } from "./useGameKeyboard";
+import { useIntroSound } from "./useIntroSound";
 import { closeGame } from "@/lib/game/embed";
 import {
   ApproachScene,
@@ -90,6 +91,8 @@ export function Game() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const slideRef = useRef<HTMLDivElement>(null);
   useGameKeyboard(slideRef, step);
+  const turnSoundOn = useCallback(() => setSound(true), []);
+  const soundChosen = useIntroSound(slideRef, step === "title", sound, turnSoundOn);
 
   useEffect(() => {
     setSoundScene(step === "title" ? "title" : "walk");
@@ -112,6 +115,7 @@ export function Game() {
 
   const toggleSound = () => {
     const on = !sound;
+    soundChosen();
     setSound(on);
     setSoundEnabled(on);
     if (step === "title") {
@@ -230,6 +234,7 @@ export function Game() {
                 className={hudButtonClass}
                 aria-label={sound ? "Turn sound off" : "Turn sound on"}
                 aria-pressed={sound}
+                data-action="sound"
                 title={sound ? "Sound off" : "Sound on"}
               >
                 {sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
